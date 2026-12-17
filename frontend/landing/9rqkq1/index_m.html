@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-terminal="mobile-native">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="format-detection" content="telephone=no">
+<meta name="terminal-marker" content="mobile-native">
+<meta name="theme-color" content="#1652f0">
+<title>AI + 高校学生公寓管理系统｜住宿到费用七段同账</title>
+<meta name="keywords" content="高校公寓,学生住宿,床位分配,入住退宿,报修维修,出入查寝,卫生安全检查,水电计费,公示评比,公寓智能体">
+<meta name="description" content="7 个子系统、31 个模块、105 张 PC 页面、11 个智能体、8 个角色：房源床位、入离调宿、报修维修、出入查寝、卫安检查、水电计费与公示评比共用一套公寓数据；智能体先出核对结论与草稿，岗位再签。">
+<style>
+
+*{box-sizing:border-box}
+:root{--blue:#1A5CFF;--ink:#0F172A;--muted:#5B6B85;--line:#DCE7FB;--bg:#F5F9FF;--tap:44px}
+html{font-size:clamp(14px,3.9vw,16px);scroll-padding-top:56px}
+html,body{overflow-x:hidden;margin:0}
+body{padding-top:52px;padding-bottom:calc(58px + env(safe-area-inset-bottom));color:var(--ink);background:#fff;
+ font:15px/1.65 "PingFang SC","Hiragino Sans GB","Microsoft YaHei","Source Han Sans SC",sans-serif;
+ -webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
+body.lock{overflow:hidden}
+a{color:inherit;text-decoration:none}h1,h2,h3,h4,p,figure{margin:0}button{font:inherit;color:inherit}
+[hidden]{display:none!important}:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.m-wrap{width:100%;max-width:680px;margin:0 auto;padding:0 16px}
+.topbar{position:fixed;top:0;left:0;right:0;height:52px;z-index:60;display:flex;align-items:center;justify-content:space-between;
+ padding:0 10px 0 12px;background:linear-gradient(90deg,rgba(22,82,240,.96),rgba(123,63,242,.94));
+ -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#fff;font-size:15px;font-weight:600}
+.m-brand{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-size:15px;font-weight:600;letter-spacing:.01em}
+.m-brand .m-logo{width:26px;height:26px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;
+ font-style:normal;font-size:13px;color:#fff;background:linear-gradient(135deg,#1652f0,#7b3ff2)}
+#navBtn{width:36px;height:36px;padding:4px;box-sizing:content-box;display:inline-flex;flex-direction:column;
+ align-items:center;justify-content:center;gap:4px;border:0;border-radius:10px;background:rgba(255,255,255,.12);cursor:pointer}
+#navBtn i{display:block;width:18px;height:2px;border-radius:2px;background:#fff}
+#navBtn:active{background:rgba(255,255,255,.28);transform:scale(.96)}
+.drawer{position:fixed;top:0;right:0;bottom:0;z-index:80;width:78%;max-width:344px;display:flex;flex-direction:column;
+ padding:12px 14px calc(18px + env(safe-area-inset-bottom));background:#fff;box-shadow:-18px 0 48px rgba(6,26,58,.22);
+ transform:translateX(100%);transition:transform 280ms ease;overflow-y:auto;overscroll-behavior:contain}
+.drawer.open{transform:translateX(0)}
+.drawer-head{display:flex;align-items:center;justify-content:space-between;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.drawer-head b{font-size:16px}
+.drawer-x{width:var(--tap);height:var(--tap);border:1px solid var(--line);border-radius:10px;background:#fff;font-size:20px;cursor:pointer}
+.m-drawer-body{flex:1;padding-top:6px}
+.m-nav-item{display:flex;align-items:center;justify-content:space-between;min-height:44px;padding:0 4px;border-bottom:1px solid #EEF4FF;font-size:14.5px}
+.m-group{border-bottom:1px solid #EEF4FF}
+.m-sub-title{min-height:44px;display:flex;align-items:center;justify-content:space-between;font-size:14.5px;font-weight:600;color:#1F3355}
+.m-sub{padding:0 0 8px}
+.m-sub-scroll{max-height:250px;overflow-y:auto;border:1px solid var(--line);border-radius:8px}
+.m-sub-scroll .m-nav-item{border-bottom:1px solid #F2F6FD;font-size:13.5px}
+.m-drawer-foot{padding:10px 0 4px;border-top:1px solid var(--line)}
+.m-pc-link{display:flex;align-items:center;min-height:44px;font-size:14px;color:var(--blue)}
+.drawer-mask{position:fixed;inset:0;z-index:79;background:rgba(4,18,40,.52);opacity:0;pointer-events:none;transition:opacity 280ms ease}
+.drawer-mask.open{opacity:1;pointer-events:auto}
+.m-hero{position:relative;overflow:hidden;padding:26px 0 30px;
+ background:radial-gradient(80% 55% at 12% 0%,rgba(22,82,240,.18),transparent 60%),
+ radial-gradient(70% 50% at 92% 12%,rgba(123,63,242,.16),transparent 62%),
+ linear-gradient(165deg,#eef5ff,#f8fbff 46%,#eef3ff)}
+.m-hero-in{position:relative;display:flex;flex-direction:column;gap:9px}
+.m-badge{align-self:flex-start;font-size:12px;font-weight:600;padding:5px 10px;border-radius:999px;color:#3D4E68;background:#EFF4FF;border:1px solid #DCE7FB}
+.m-hero h1{font-size:26px;line-height:1.28;font-weight:800;letter-spacing:-.01em;background:linear-gradient(90deg,#1652f0,#7b3ff2,#00b6d8);
+ -webkit-background-clip:text;background-clip:text;color:transparent}
+.m-hero h1 span{display:block}
+.m-slogan{font-size:15px;font-weight:600;color:#33456A}
+.m-triple{display:flex;flex-wrap:wrap;gap:6px}
+.m-triple span{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:#3D4E68;padding:4px 9px;border-radius:8px;background:rgba(26,92,255,.07)}
+.m-triple i{width:5px;height:5px;border-radius:50%;background:var(--blue)}
+.m-desc{font-size:13.5px;color:#54637E;line-height:1.6}
+.type-line{font-size:14px;color:#1652f0;font-weight:600;min-height:24px}
+.caret{display:inline-block;width:2px;height:14px;background:#00b6d8;margin-left:2px;vertical-align:-2px;animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+.m-cta{display:flex;gap:10px;flex-wrap:wrap;margin:4px 0 6px}
+.m-btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;border:1px solid transparent}
+.m-btn--pri{background:linear-gradient(90deg,#1652f0,#7b3ff2);color:#fff}
+.m-btn--line{background:#fff;border-color:#C9D9F8;color:#1652f0}
+.m-btn:active{transform:scale(.98)}
+.demo-panel{margin-top:10px;border-radius:12px;overflow:hidden;background:#fff;border:1px solid #DCE7FB;box-shadow:0 6px 18px rgba(16,42,86,.07)}
+.demo-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;background:linear-gradient(90deg,#eaf1ff,#f8fbff)}
+.demo-head b{font-size:13px;color:#1F3355}
+.demo-tabs{display:flex;gap:6px;overflow-x:auto;padding:8px 10px;border-bottom:1px solid #EEF4FF}
+.demo-tab{flex:0 0 auto;min-height:44px;padding:0 12px;border:1px solid #DCE7FB;border-radius:999px;background:#EFF4FF;color:#3D4E68;font-size:12.5px;cursor:pointer}
+.demo-tab.on{background:#1A5CFF;border-color:#1A5CFF;color:#fff}
+.demo-body{padding:10px}
+.demo-scene{font-size:13px;color:#33456A}
+.demo-scene .ask{font-weight:600;color:#1652f0}
+.demo-scene .ans{margin:4px 0 8px}
+.demo-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.demo-cards div{background:#F5F9FF;border-radius:8px;padding:6px;text-align:center;font-size:11.5px;color:#3D4E68}
+.demo-cards b{display:block;font-size:15px;color:#0F172A}
+.demo-todo{margin-top:8px;padding:7px 9px;border-radius:8px;background:#FFF5EA;color:#B45309;font-size:12px}
+.demo-foot{display:flex;align-items:center;justify-content:space-between;padding:0 10px 8px;font-size:11.5px;color:#7A89A2}
+#demoPlayBtn{min-height:44px;min-width:44px;border:1px solid var(--line);border-radius:8px;background:#fff;color:#1652f0;cursor:pointer}
+.m-sec{padding:10px 0}
+#demo{padding:20px 0 10px}
+.stage-hd,.m-head,.m-tabs{margin-bottom:20px}
+.stage-hd h2,.m-head h2{font-size:20px;line-height:1.35;color:#0F172A;font-weight:800}
+.sec--stage{background:linear-gradient(180deg,#F8FBFF,#EDF3FE);border-top:1px solid #E8F0FD;border-bottom:1px solid #E8F0FD}
+.stage-tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.stage-tab{flex:0 0 auto;min-height:44px;padding:0 14px;border:1px solid #DCE7FB;border-radius:999px;background:#EFF4FF;color:#3D4E68;font-size:13px;cursor:pointer}
+.stage-tab.on{background:#1A5CFF;border-color:#1A5CFF;color:#fff}
+.stage-frame{border-radius:10px;overflow:hidden;background:#fff;border:1px solid #DCE7FB;box-shadow:0 8px 20px rgba(16,42,86,.08)}
+.stage-frame.full{position:fixed;inset:60px 10px 70px;z-index:70;overflow:auto}
+.stage-bar{display:flex;align-items:center;gap:6px;padding:7px 9px;background:#F5F9FF;border-bottom:1px solid #E8F0FD;font-size:11px;color:#5B6B85}
+.dots{display:inline-flex;gap:4px}.dots i{width:7px;height:7px;border-radius:50%;background:#C9D9F8}
+.dots i:nth-child(1){background:#F87171}.dots i:nth-child(2){background:#FBBF24}.dots i:nth-child(3){background:#34D399}
+.stage-url{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.stage-tools{display:inline-flex;gap:4px}
+.stage-tools button{min-height:44px;min-width:44px;border:1px solid var(--line);border-radius:8px;background:#fff;color:#1652f0;font-size:11.5px;cursor:pointer}
+.stage-body{padding:10px}
+.sv-crumb{font-size:12px;color:#7A89A2;margin-bottom:6px}
+.sv-acts{display:flex;gap:6px;margin-bottom:8px}
+.sv-acts b{display:inline-flex;align-items:center;min-height:36px;padding:0 10px;border-radius:7px;background:#EFF4FF;color:#3D4E68;font-size:11.5px;font-weight:500}
+.sv-acts b.pri{background:#1A5CFF;color:#fff}
+.sv-kpi{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:8px}
+.sv-card.sk2{background:#F5F9FF;border-radius:8px;padding:6px 4px;text-align:center;min-width:0}
+.sv-card.sk2 span{display:block;font-size:10px;color:#7A89A2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sv-card.sk2 b{display:block;font-size:14px;color:#0F172A;font-variant-numeric:tabular-nums}
+.sv-card.sk2 em{display:block;font-size:9.5px;color:#8A99B2;font-style:normal}
+.sv-rows{border:1px solid #EEF4FF;border-radius:8px;overflow:hidden;margin-bottom:8px}
+.sv-row{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:34px;padding:4px 8px;border-bottom:1px solid #F2F6FD;font-size:11.5px}
+.sv-row:last-child{border-bottom:0}.sv-row b{color:#1F3355;font-weight:600;flex:0 0 auto}
+.sv-row span{color:#5B6B85;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+.sv-tag{flex:0 0 auto;font-size:10px;padding:2px 6px;border-radius:999px;background:#E7F7EF;color:#0E7C4A}
+.sv-tag.warn{background:#FFF1E6;color:#B45309}
+.sv-path{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:6px}
+.sv-path b{font-size:10.5px;font-weight:500;color:#3D4E68;background:#EFF4FF;border-radius:6px;padding:3px 7px}
+.sv-path b.pri{background:#1A5CFF;color:#fff}
+.sv-chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+.sv-chip{font-size:10.5px;font-style:normal;color:#B45309;background:#FFF5EA;border-radius:6px;padding:3px 7px}
+.sv-foot{display:flex;flex-wrap:wrap;gap:8px;font-size:10.5px;color:#7A89A2;border-top:1px solid #EEF4FF;padding-top:6px}
+.sv-foot b{color:#1652f0}
+.stage-foot{padding:8px 10px;border-top:1px solid #E8F0FD}
+.prog{height:4px;border-radius:4px;background:#E8F0FD;overflow:hidden;margin-bottom:5px}
+.prog i{display:block;height:100%;background:linear-gradient(90deg,#1652f0,#00b6d8);transition:width .3s linear}
+.stage-count{font-size:10.5px;color:#7A89A2}
+.m-tabs{display:flex;gap:7px;overflow-x:auto;padding-bottom:4px}
+.m-tab{flex:0 0 auto;min-height:44px;padding:0 13px;border:1px solid #DCE7FB;border-radius:999px;background:#EFF4FF;color:#3D4E68;font-size:12.5px;cursor:pointer}
+.m-tab.on{background:#1A5CFF;border-color:#1A5CFF;color:#fff}
+.m-chips{display:flex;flex-wrap:wrap;gap:5px}
+.m-chips span{font-size:10.5px;line-height:15px;color:#3D4E68;background:rgba(26,92,255,.07);border-radius:6px;padding:2px 7px}
+.m-arch-part{margin-bottom:10px}
+.m-arch-part>b{display:block;font-size:12.5px;color:#1F3355;margin-bottom:5px}
+.m-arch-part .m-chips{max-height:60px;overflow:hidden}
+.m-base2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:10px}
+.m-sys-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:10px}
+.m-sys{background:#F5F9FF;border:1px solid #DCE7FB;border-radius:9px;padding:7px;min-width:0}
+.m-sys-hd{display:block;font-size:11px;font-weight:700;color:#1652f0;margin-bottom:5px;word-break:break-all}
+.m-sys ul{list-style:none;margin:0;padding:0}
+.m-sys li{font-size:10.5px;line-height:1.5;color:#3D4E68;word-break:break-all;margin-bottom:3px}
+.m-pf-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.m-pf{background:#F5F9FF;border:1px solid #DCE7FB;border-radius:9px;padding:8px;min-width:0}
+.m-pf.full{grid-column:1/-1}
+.m-pf>b{display:block;font-size:12px;color:#1F3355;margin-bottom:6px}
+.m-pf .m-chips{max-height:60px;overflow:hidden}
+.ar-mods{height:348px;overflow-y:hidden}
+.ar-item{height:35px;overflow-y:hidden}
+.m-value{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.m-value>div{background:#F5F9FF;border-radius:9px;padding:8px;min-width:0}
+.m-value b{display:block;font-size:11.5px;color:#1652f0;margin-bottom:4px}
+.m-value span{font-size:10.5px;color:#5B6B85;line-height:1.5;display:block}
+.m-flow{display:flex;flex-direction:column;gap:8px}
+.m-flow>div{display:flex;gap:9px;align-items:center;background:#F5F9FF;border-radius:9px;padding:8px}
+.m-flow em{font-style:normal;font-size:13px;color:#00b6d8;font-weight:800;flex:0 0 26px}
+.m-flow b{display:block;font-size:12.5px;color:#1F3355}
+.m-flow span{font-size:11px;color:#5B6B85}
+.m-feat-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.m-card{background:#F5F9FF;border:1px solid #DCE7FB;border-radius:9px;padding:9px;min-width:0}
+.m-card h4{font-size:12.5px;color:#1652f0;margin-bottom:4px}
+.m-card p,.m-note{font-size:11px;color:#5B6B85;line-height:1.55}
+.m-feat-panel .m-note{margin-top:7px;font-size:11px;color:#3D4E68}
+.fold{background:#F5F9FF;border:1px solid #DCE7FB;border-radius:10px;margin-bottom:8px;overflow:hidden}
+.fold summary{list-style:none;min-height:44px;display:flex;align-items:center;padding:0 12px;font-size:14px;font-weight:600;color:#1F3355;cursor:pointer}
+.fold summary::-webkit-details-marker{display:none}
+.fold summary:after{content:'+';margin-left:auto;color:#1652f0;font-size:17px}
+.fold[open] summary:after{content:'−'}
+.fold-body{padding:0 12px 11px}
+.fold-body p{font-size:12.5px;color:#4A5A76;line-height:1.6}
+.vt-points{list-style:none;margin:8px 0 0;padding:0}
+.vt-points li{font-size:12px;color:#3D4E68;padding-left:13px;position:relative;margin-bottom:4px}
+.vt-points li:before{content:'';position:absolute;left:0;top:8px;width:5px;height:5px;border-radius:50%;background:#1652f0}
+.vt-metric{margin-top:8px;display:inline-block;font-size:12px;font-weight:700;color:#fff;background:linear-gradient(90deg,#1652f0,#7b3ff2);border-radius:7px;padding:4px 10px}
+.case-tabs{display:flex;gap:7px;overflow-x:auto;margin-bottom:14px}
+.case-tab{flex:0 0 auto;min-height:44px;padding:0 12px;border:1px solid #DCE7FB;border-radius:9px;background:#EFF4FF;color:#3D4E68;font-size:12.5px;cursor:pointer}
+.case-tab.on{background:#1A5CFF;border-color:#1A5CFF;color:#fff}
+.stat{font-size:42px;line-height:1.1;font-weight:800;color:#1A5CFF;font-variant-numeric:tabular-nums}
+.stat small{font-size:17px}
+.case-tags{margin-top:9px}
+.case-tags div{font-size:12px;color:#4A5A76;margin-bottom:5px}
+.case-tags b{color:#1652f0;margin-right:5px}
+.faq-item{background:#F5F9FF;border:1px solid #DCE7FB;border-radius:10px;margin-bottom:8px;overflow:hidden}
+.faq-item summary{list-style:none;min-height:44px;display:flex;align-items:center;padding:0 12px;font-size:13.5px;font-weight:600;color:#1F3355;cursor:pointer}
+.faq-item summary::-webkit-details-marker{display:none}
+.faq-item summary:after{content:'+';margin-left:auto;color:#1652f0;font-size:17px}
+.faq-item[open] summary:after{content:'−'}
+.faq-item p{padding:0 12px 11px;font-size:12.5px;color:#4A5A76;line-height:1.6}
+.m-foot{background:#081226;color:#C7D6EE;padding:16px 0 18px;text-align:center;font-size:11.5px}
+.m-foot p{margin:5px 0}
+.m-foot a{color:#C7D6EE;text-decoration:underline;text-underline-offset:2px}
+.m-foot-brand b{font-size:12.5px;color:#fff}
+.m-tabbar{position:fixed;left:0;right:0;bottom:0;height:52px;z-index:60;display:flex;background:#fff;border-top:1px solid #E8F0FD;
+ box-shadow:0 -2px 12px rgba(16,42,86,.06);padding-bottom:env(safe-area-inset-bottom)}
+.m-tabbar a,.m-tabbar button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+ min-height:52px;border:0;background:none;color:#7A89A2;font-size:10.5px;cursor:pointer}
+.m-tabbar a.on,.m-tabbar button.on{color:#1A5CFF}
+.m-tabbar svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.m-modal{position:fixed;inset:0;z-index:100;display:flex;align-items:flex-end;justify-content:center}
+.m-modal-mask{position:absolute;inset:0;background:rgba(4,18,40,.6)}
+.m-modal-card{position:relative;width:100%;max-width:520px;max-height:92vh;overflow-y:auto;background:#fff;border-radius:16px 16px 0 0;padding:14px 16px calc(18px + env(safe-area-inset-bottom))}
+.m-modal-hd{display:flex;align-items:center;justify-content:space-between;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.m-modal-hd b{font-size:16px}
+.m-modal-x{width:var(--tap);height:var(--tap);border:0;background:none;font-size:22px;cursor:pointer}
+.m-field{display:block;margin:10px 0}
+.m-field span{display:block;font-size:12.5px;color:#33456A;margin-bottom:4px}
+.m-field em{color:#C2410C;font-style:normal}
+.m-field input,.m-field select,.m-field textarea{width:100%;min-height:44px;border:1px solid var(--line);border-radius:9px;padding:8px 10px;font-size:14px;background:#fff}
+.m-field textarea{min-height:78px;resize:vertical}
+.m-modal-ft{display:flex;gap:10px;margin-top:12px}
+.m-modal-ft .m-btn{flex:1}
+.m-form-err{color:#C2410C;font-size:12.5px;margin-top:8px}
+.m-form-ok{color:#0E7C4A;font-size:13px;margin-top:8px}
+.reveal{opacity:0;transform:translateY(10px);transition:opacity .5s ease,transform .5s ease}
+.reveal.in{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
+
+</style>
+</head>
+<body id="top" data-hero-archetype="M2" data-body-archetype="V3-M" data-terminal="mobile-native" data-subsystem="高校学生公寓管理系统" data-landing-version="v3">
+<header class="topbar">
+  <a class="m-brand" href="http://www.ccunc.com/m-index.html"><i class="m-logo" aria-hidden="true">苏</i><b>高校学生公寓管理系统</b></a>
+  <button id="navBtn" type="button" aria-label="打开菜单" aria-expanded="false"><i></i><i></i><i></i></button>
+</header>
+<aside class="drawer menu" id="drawer" role="dialog" aria-modal="true" aria-label="全站导航" aria-hidden="true">
+  <div class="drawer-head"><b>全站导航</b><button class="drawer-x" type="button" data-drawer-close aria-label="关闭菜单">×</button></div>
+  <div class="m-drawer-body"><a class="m-nav-item" href="#demo"><span>产品演示</span><i></i></a><a class="m-nav-item" href="#architecture"><span>产品架构</span><i></i></a><a class="m-nav-item" href="#features"><span>产品功能</span><i></i></a><a class="m-nav-item" href="#highlights"><span>产品优势</span><i></i></a><a class="m-nav-item" href="#cases"><span>客户案例</span><i></i></a><a class="m-nav-item" href="#faq"><span>常见咨询</span><i></i></a><div class="m-group"><div class="m-sub-title">首页</div><div class="m-sub"><a class="m-nav-item" href="http://www.ccunc.com/m-index.html"><span>手机官网首页</span><i></i></a></div></div><div class="m-group"><div class="m-sub-title">核心产品</div><div class="m-sub"><a class="m-nav-item" href="http://www.ccunc.com/m-1.1-ai-platform.html"><span>AI 智能开发平台</span><i></i></a><a class="m-nav-item" href="http://www.ccunc.com/m-1.2-ai-workbench.html"><span>AI 工作台</span><i></i></a><a class="m-nav-item" href="http://www.ccunc.com/m-1.3-ai-mid.html"><span>AI 中台</span><i></i></a></div></div><div class="m-group"><div class="m-sub-title">解决方案</div><div class="m-sub"><a class="m-nav-item" href="http://www.ccunc.com/m-2.1-solution-general.html"><span>通用方案</span><i></i></a><div class="m-sub-scroll"><a class="m-nav-item" href="http://www.ccunc.com/m-2.1-solution-general.html"><span>行业方案 01</span><i></i></a><a class="m-nav-item" href="http://www.ccunc.com/m-2.1-solution-general.html"><span>行业方案 02</span><i></i></a><a class="m-nav-item" href="http://www.ccunc.com/m-2.1-solution-general.html"><span>行业方案 03</span><i></i></a><a class="m-nav-item" href="http://www.ccunc.com/m-2.1-solution-general.html"><span>行业方案 04</span><i></i></a><a class="m-nav-item" href="http://www.ccunc.com/m-2.1-solution-general.html"><span>行业方案 05</span><i></i></a><a class="m-nav-item" href="http://www.ccunc.com/m-2.1-solution-general.html"><span>行业方案 06</span><i></i></a><a class="m-nav-item" href="http://www.ccunc.com/m-2.1-solution-general.html"><span>行业方案 07</span><i></i></a><a class="m-nav-item" href="http://www.ccunc.com/m-2.1-solution-general.html"><span>行业方案 08</span><i></i></a><a class="m-nav-item" href="http://www.ccunc.com/m-2.1-solution-general.html"><span>行业方案 09</span><i></i></a><a class="m-nav-item" href="http://www.ccunc.com/m-2.1-solution-general.html"><span>行业方案 10</span><i></i></a><a class="m-nav-item" href="http://www.ccunc.com/m-2.1-solution-general.html"><span>行业方案 11</span><i></i></a><a class="m-nav-item" href="http://www.ccunc.com/m-2.1-solution-general.html"><span>行业方案 12</span><i></i></a><a class="m-nav-item" href="http://www.ccunc.com/m-2.1-solution-general.html"><span>行业方案 13</span><i></i></a><a class="m-nav-item" href="http://www.ccunc.com/m-2.1-solution-general.html"><span>行业方案 14</span><i></i></a><a class="m-nav-item" href="http://www.ccunc.com/m-2.1-solution-general.html"><span>行业方案 15</span><i></i></a><a class="m-nav-item" href="http://www.ccunc.com/m-2.1-solution-general.html"><span>行业方案 16</span><i></i></a><a class="m-nav-item" href="http://www.ccunc.com/m-2.1-solution-general.html"><span>行业方案 17</span><i></i></a><a class="m-nav-item" href="http://www.ccunc.com/m-2.1-solution-general.html"><span>行业方案 18</span><i></i></a><a class="m-nav-item" href="http://www.ccunc.com/m-2.1-solution-general.html"><span>行业方案 19</span><i></i></a><a class="m-nav-item" href="http://www.ccunc.com/m-2.1-solution-general.html"><span>行业方案 20</span><i></i></a></div></div></div><div class="m-group"><div class="m-sub-title">FDE 方案</div><div class="m-sub"><a class="m-nav-item" href="http://www.ccunc.com/m-2.1-solution-general.html"><span>驻场交付</span><i></i></a><a class="m-nav-item" href="http://www.ccunc.com/m-2.1-solution-general.html"><span>联合开发</span><i></i></a></div></div><a class="m-nav-item" href="http://www.ccunc.com/m-3.1-app-market.html"><span>应用市场</span><i></i></a><div class="m-group"><div class="m-sub-title">公司简介</div><div class="m-sub"><a class="m-nav-item" href="http://www.ccunc.com/m-5.1-about.html"><span>关于苏柏亚</span><i></i></a><a class="m-nav-item" href="http://www.ccunc.com/m-5.2-news.html"><span>新闻动态</span><i></i></a><a class="m-nav-item" href="http://www.ccunc.com/m-5.3-contact.html"><span>联系我们</span><i></i></a></div></div></div>
+  <div class="m-drawer-foot">
+    <button class="m-btn m-btn--pri" type="button" data-apply style="width:100%">申请体验</button>
+    <a class="m-pc-link" href="http://www.ccunc.com/index.html?ID=t">返回电脑版</a>
+  </div>
+</aside>
+<div class="drawer-mask" id="drawerMask" aria-hidden="true"></div>
+
+<section class="m-hero" id="heroTop">
+  <div class="m-wrap m-hero-in">
+    <span class="m-badge">高校学生公寓管理系统 · 系统级</span>
+    <h1><span>AI + 高校学生公寓管理系统</span></h1>
+    <p class="type-line" data-type><span>七段公寓一套数</span><i class="caret" aria-hidden="true"></i></p>
+    <p class="m-slogan">AI 原生公寓服务，一人一床一账到底</p>
+    <div class="m-triple"><span><i></i>住宿一链办到底</span><span><i></i>床位与费用同口径</span><span><i></i>AI 先核，岗位再签</span></div>
+    <p class="m-desc">楼栋、房间、床位、入住、报修、出入、检查、抄表、账单与公示同库同口径，学生从申请住宿到缴水电费只在一条公寓数据链上走。</p>
+    <p class="m-desc">智能体在环节前先出核对结论、缺口清单与草稿；分配、派工、认定、发布、减免与上线仍由岗位在页面上点确认。</p>
+    <div class="m-cta">
+      <a class="m-btn m-btn--pri" href="https://gitee.com/ccunc-hdd/9rqkq1" target="_blank" rel="noopener noreferrer">gitee源码</a>
+      <a class="m-btn m-btn--line" href="https://github.com/ccunc-hdd/9rqkq1" target="_blank" rel="noopener noreferrer">github源码</a>
+    </div>
+    <div class="demo-panel" id="heroDemo">
+      <div class="demo-head"><b>AI 工作台 · 人人 / 岗位 / 部门</b><button id="heroPlayBtn" type="button" aria-label="暂停演示">暂停</button></div>
+      <div class="demo-tabs" role="tablist"><button class="demo-tab on" type="button" data-scene="hero-1" aria-selected="true">人人</button><button class="demo-tab" type="button" data-scene="hero-2" aria-selected="false">岗位</button><button class="demo-tab" type="button" data-scene="hero-3" aria-selected="false">部门</button></div>
+      <div class="demo-body"><div class="demo-scene" data-scene="hero-1"><p class="ask">① 问：我的住宿申请到哪步了？本月水电费多少？</p><p class="ans">② 回执：入住申请已分到 3 号楼 402 床，待确认；本月水电应收 68.5 元，缴费入口已开。</p><div class="demo-cards"><div><b>我的申请</b>1</div><div><b>我的报修</b>0</div><div><b>待缴</b>1</div></div><p class="demo-todo">③ 待办：1 条水电账单待缴纳</p></div><div class="demo-scene" data-scene="hero-2" hidden><p class="ask">① 问：今晚有哪些区域要查寝、晚归要核实？</p><p class="ans">② 回执：待查 6 间、疑似晚归 3 人；查寝记录已登记 42 间，2 条申诉待核实。</p><div class="demo-cards"><div><b>待查</b>6</div><div><b>晚归</b>3</div><div><b>申诉</b>2</div></div><p class="demo-todo">③ 待办：3 条晚归待核实</p></div><div class="demo-scene" data-scene="hero-3" hidden><p class="ask">① 问：看本月入住率、报修闭环与费用回收率</p><p class="ans">② 回执：入住率 96.4%、报修闭环 92.1%、费用回收率 88.7%；3 项指标待公示复核。</p><div class="demo-cards"><div><b>入住率</b>96.4%</div><div><b>闭环</b>92.1%</div><div><b>回收</b>88.7%</div></div><p class="demo-todo">③ 待办：3 项指标待公示</p></div></div>
+      <div class="demo-foot"><span>切档只换文案与数字，演示继续</span><span>6 秒轮播</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="m-sec m-sec--cards reveal" aria-label="内容导航"><div class="m-wrap"><div class="m-cards"><a class="mc" href="#demo"><b><i aria-hidden="true"></i>产品演示</b><span>四屏看住宿到费用</span></a><a class="mc" href="#architecture"><b><i aria-hidden="true"></i>产品架构</b><span>角色、模块与三平台</span></a><a class="mc" href="#features"><b><i aria-hidden="true"></i>产品功能</b><span>七子系统与智能体</span></a><a class="mc" href="#highlights"><b><i aria-hidden="true"></i>产品优势</b><span>挑系统先看这四条</span></a><a class="mc" href="#cases"><b><i aria-hidden="true"></i>客户案例</b><span>三所院校的做法</span></a><a class="mc" href="#faq"><b><i aria-hidden="true"></i>常见咨询</b><span>上线前最常问四句</span></a></div></div></section>
+
+<section class="m-sec sec--stage reveal" id="demo" data-demo="stage">
+  <div class="m-wrap">
+    <div class="stage-hd"><h2>产品演示：从申请住宿到费用公示</h2></div>
+    <div class="stage-tabs" role="tablist" aria-label="演示场景"><button class="stage-tab on" type="button" role="tab" data-scene="scene-1" aria-selected="true">房源建账</button><button class="stage-tab" type="button" role="tab" data-scene="scene-2" aria-selected="false">住宿分配</button><button class="stage-tab" type="button" role="tab" data-scene="scene-3" aria-selected="false">费用账单</button><button class="stage-tab" type="button" role="tab" data-scene="scene-4" aria-selected="false">AI 接手</button></div>
+    <div class="stage-frame" id="stageFrame">
+      <div class="stage-bar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="stage-url" data-url>demo.sbaiya.local/scene-1</span>
+        <span class="stage-tools"><button type="button" data-replay aria-label="重播">重播</button><button id="playBtn" type="button" aria-label="暂停自动轮播" aria-pressed="true">暂停</button><button type="button" data-full aria-label="放大演示台">放大</button></span>
+      </div>
+      <div class="stage-body"><div class="stage-panel sv-app" data-scene="scene-1" role="tabpanel"><div class="sv-crumb">工作台 / 高校学生公寓管理系统 / 房源建账</div><div class="sv-acts"><b>刷新</b><b>导出</b><b class="pri">批量处理</b></div><div class="sv-kpi"><div class="sv-card sk2"><span>楼栋</span><b>12</b><em>栋</em></div><div class="sv-card sk2"><span>房间</span><b>860</b><em>间</em></div><div class="sv-card sk2"><span>床位</span><b>3,440</b><em>张</em></div><div class="sv-card sk2"><span>处理中</span><b>6</b><em>本屏待办</em></div></div><div class="sv-rows"><div class="sv-row"><b>LY001</b><span>1 号楼 · 401</span><i class="sv-tag">已完成</i></div><div class="sv-row"><b>LY002</b><span>1 号楼 · 402</span><i class="sv-tag warn">待确认</i></div><div class="sv-row"><b>LY003</b><span>2 号楼 · 301</span><i class="sv-tag">处理中</i></div><div class="sv-row"><b>LY004</b><span>2 号楼 · 302</span><i class="sv-tag warn">待确认</i></div><div class="sv-row"><b>LY005</b><span>3 号楼 · 501</span><i class="sv-tag">已完成</i></div><div class="sv-row"><b>LY006</b><span>3 号楼 · 502</span><i class="sv-tag">处理中</i></div><div class="sv-row"><b>LY007</b><span>4 号楼 · 201</span><i class="sv-tag">已完成</i></div><div class="sv-row"><b>LY008</b><span>4 号楼 · 202</span><i class="sv-tag warn">待确认</i></div></div><div class="sv-path"><b class="pri">建楼栋</b><b>拆房间</b><b>排床位</b><b>核数量</b></div><div class="sv-chips"><em class="sv-chip">床位差 0</em><em class="sv-chip">缺行 1 待补录</em></div><div class="sv-foot"><span>已加载 <b>8</b> 条</span><span>待确认 <b>3</b> 条</span><span>同步 09:26</span><span>第 1 / 4 屏</span></div></div><div class="stage-panel sv-app" data-scene="scene-2" role="tabpanel" hidden><div class="sv-crumb">工作台 / 高校学生公寓管理系统 / 住宿分配</div><div class="sv-acts"><b>刷新</b><b>导出</b><b class="pri">批量处理</b></div><div class="sv-kpi"><div class="sv-card sk2"><span>申请</span><b>3,280</b><em>份</em></div><div class="sv-card sk2"><span>已落位</span><b>3,160</b><em>人</em></div><div class="sv-card sk2"><span>调宿</span><b>86</b><em>份</em></div><div class="sv-card sk2"><span>处理中</span><b>8</b><em>本屏待办</em></div></div><div class="sv-rows"><div class="sv-row"><b>SQ0117</b><span>计算机 · 3-402</span><i class="sv-tag">已完成</i></div><div class="sv-row"><b>SQ0118</b><span>计算机 · 3-403</span><i class="sv-tag warn">待确认</i></div><div class="sv-row"><b>SQ0119</b><span>外国语 · 2-301</span><i class="sv-tag">处理中</i></div><div class="sv-row"><b>SQ0120</b><span>外国语 · 2-302</span><i class="sv-tag warn">待确认</i></div><div class="sv-row"><b>SQ0121</b><span>数学 · 1-501</span><i class="sv-tag">已完成</i></div><div class="sv-row"><b>SQ0122</b><span>数学 · 1-502</span><i class="sv-tag">处理中</i></div><div class="sv-row"><b>SQ0123</b><span>物理 · 4-201</span><i class="sv-tag warn">待确认</i></div><div class="sv-row"><b>SQ0124</b><span>物理 · 4-202</span><i class="sv-tag">已完成</i></div></div><div class="sv-path"><b class="pri">收申请</b><b>核资格</b><b>选床位</b><b>落台账</b></div><div class="sv-chips"><em class="sv-chip">性别楼层冲突 2</em><em class="sv-chip">特殊需求 1 待核</em></div><div class="sv-foot"><span>已加载 <b>8</b> 条</span><span>待确认 <b>3</b> 条</span><span>同步 10:07</span><span>第 2 / 4 屏</span></div></div><div class="stage-panel sv-app" data-scene="scene-3" role="tabpanel" hidden><div class="sv-crumb">工作台 / 高校学生公寓管理系统 / 费用账单</div><div class="sv-acts"><b>刷新</b><b>导出</b><b class="pri">批量处理</b></div><div class="sv-kpi"><div class="sv-card sk2"><span>抄表</span><b>860</b><em>间</em></div><div class="sv-card sk2"><span>账单</span><b>3,160</b><em>份</em></div><div class="sv-card sk2"><span>已缴</span><b>2,804</b><em>份</em></div><div class="sv-card sk2"><span>处理中</span><b>8</b><em>本屏待办</em></div></div><div class="sv-rows"><div class="sv-row"><b>ZD5501</b><span>3-402 · 床 1</span><i class="sv-tag">已完成</i></div><div class="sv-row"><b>ZD5502</b><span>3-402 · 床 2</span><i class="sv-tag warn">待确认</i></div><div class="sv-row"><b>ZD5503</b><span>2-301 · 床 1</span><i class="sv-tag">处理中</i></div><div class="sv-row"><b>ZD5504</b><span>2-301 · 床 2</span><i class="sv-tag warn">待确认</i></div><div class="sv-row"><b>ZD5505</b><span>1-501 · 床 1</span><i class="sv-tag">已完成</i></div><div class="sv-row"><b>ZD5506</b><span>1-501 · 床 2</span><i class="sv-tag">处理中</i></div><div class="sv-row"><b>ZD5507</b><span>4-201 · 床 1</span><i class="sv-tag warn">待确认</i></div><div class="sv-row"><b>ZD5508</b><span>4-201 · 床 2</span><i class="sv-tag">已完成</i></div></div><div class="sv-path"><b class="pri">抄表</b><b>校验读数</b><b>分摊到床</b><b>出账单</b></div><div class="sv-chips"><em class="sv-chip">倒走 3 间</em><em class="sv-chip">突增 2 间待核</em></div><div class="sv-foot"><span>已加载 <b>8</b> 条</span><span>待确认 <b>3</b> 条</span><span>同步 15:26</span><span>第 3 / 4 屏</span></div></div><div class="stage-panel sv-app" data-scene="scene-4" role="tabpanel" hidden><div class="sv-crumb">工作台 / 高校学生公寓管理系统 / AI 接手</div><div class="sv-acts"><b>刷新</b><b>导出</b><b class="pri">批量处理</b></div><div class="sv-kpi"><div class="sv-card sk2"><span>待签</span><b>4</b><em>草稿待签</em></div><div class="sv-card sk2"><span>已核</span><b>1,204</b><em>条</em></div><div class="sv-card sk2"><span>补录</span><b>3</b><em>条待补</em></div><div class="sv-card sk2"><span>处理中</span><b>8</b><em>本屏待办</em></div></div><div class="sv-rows"><div class="sv-row"><b>HD01</b><span>住宿房源 · 台账数量</span><i class="sv-tag warn">待确认</i></div><div class="sv-row"><b>HD02</b><span>用户端 · 申请资格</span><i class="sv-tag">已完成</i></div><div class="sv-row"><b>HD03</b><span>报修与维修 · 派工建议</span><i class="sv-tag warn">待确认</i></div><div class="sv-row"><b>HD04</b><span>出入与查寝 · 晚归核对</span><i class="sv-tag">已完成</i></div><div class="sv-row"><b>HD05</b><span>卫安检查 · 整改通知</span><i class="sv-tag warn">待确认</i></div><div class="sv-row"><b>HD06</b><span>费用与缴费 · 账单校验</span><i class="sv-tag">已完成</i></div><div class="sv-row"><b>HD07</b><span>公示与评比 · 指标汇总</span><i class="sv-tag warn">待确认</i></div><div class="sv-row"><b>HD08</b><span>公示与评比 · 展示口径</span><i class="sv-tag">已完成</i></div></div><div class="sv-path"><b class="pri">智能体查校归类</b><b>出待确认</b><b>人确认</b><b>回写台账</b></div><div class="sv-chips"><em class="sv-chip">依据不足 2 条</em><em class="sv-chip">口径不符 1 条</em></div><div class="sv-foot"><span>已加载 <b>8</b> 条</span><span>待确认 <b>4</b> 条</span><span>同步 17:52</span><span>第 4 / 4 屏</span></div></div></div>
+      <div class="stage-foot"><div class="prog"><i data-prog style="width:25%"></i></div><span class="stage-count" data-count>场景 1 / 4 · 自动轮播中</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="m-sec reveal" id="architecture" data-arch><div class="m-wrap">
+  <div class="m-tabs" role="tablist"><button class="m-tab on" type="button" data-arch-tab="arch" aria-selected="true">功能架构</button><button class="m-tab" type="button" data-arch-tab="value" aria-selected="false">作用价值</button><button class="m-tab" type="button" data-arch-tab="flow" aria-selected="false">业务全流程</button></div>
+  <div class="m-arch-panel" data-arch-panel="arch">
+    <div class="m-arch-part"><b>核心业务角色</b><div class="m-chips"><span>住宿学生</span><span>公寓宿管员</span><span>维修工</span><span>公寓管理员</span><span>学院辅导员</span><span>后勤收费员</span><span>公寓主管</span></div></div>
+    <div class="m-base2">
+      <div class="m-arch-part"><b>基础数据（全系统共用 8 项）</b><div class="m-chips"><span>楼栋与房间</span><span>床位与房型</span><span>学院与年级</span><span>班级与学生</span><span>员工与岗位</span><span>费用分摊口径</span><span>检查评分细则</span><span>统计期与校区</span></div></div>
+      <div class="m-arch-part"><b>统计分析（8 项）</b><div class="m-chips"><span>房源台账总览</span><span>床位使用看板</span><span>入离调统计</span><span>报修闭环分析</span><span>归寝异常分析</span><span>检查评分分析</span><span>费用回收统计</span><span>公示指标看板</span></div></div>
+    </div>
+    <div class="m-arch-part"><b>业务模块（7 个子系统 × 3 个模块）</b><div class="m-sys-grid"><div class="m-sys"><b class="m-sys-hd">住宿房源与床位</b><ul><li>公寓楼栋</li><li>房间</li><li>床位</li></ul></div><div class="m-sys"><b class="m-sys-hd">用户端服务</b><ul><li>入住申请</li><li>住宿落位台账</li><li>调宿申请</li></ul></div><div class="m-sys"><b class="m-sys-hd">报修与维修</b><ul><li>报修单</li><li>维修派工</li><li>维修评价</li></ul></div><div class="m-sys"><b class="m-sys-hd">出入与查寝</b><ul><li>出入记录</li><li>查寝记录</li><li>晚归申诉</li></ul></div><div class="m-sys"><b class="m-sys-hd">卫生与安全检查</b><ul><li>安全检查记录</li><li>卫生检查记录</li><li>整改通知</li></ul></div><div class="m-sys"><b class="m-sys-hd">费用与缴费</b><ul><li>水电抄表记录</li><li>费用账单</li><li>缴费记录</li></ul></div><div class="m-sys"><b class="m-sys-hd">公示与评比</b><ul><li>文明寝室评比</li><li>运行指标汇总</li><li>公示内容台账</li></ul></div></div></div>
+    <div class="m-arch-part"><b>三平台固定区</b><div class="m-pf-grid"><div class="m-pf full"><b>慧点点智能开发平台</b><div class="m-chips"><span>表单引擎</span><span>页面模板</span><span>流程引擎</span><span>规则引擎</span><span>报表引擎</span><span>大屏引擎</span><span>业务模型</span><span>套件资产</span></div></div><div class="m-pf"><b>AI 工作台</b><div class="m-chips"><span>伴随式入口</span><span>源生入口</span><span>三栏作业</span><span>四阶段 SOP</span><span>人机共决</span><span>会话回放</span></div></div><div class="m-pf"><b>AI 中台</b><div class="m-chips"><span>知识库</span><span>技能库</span><span>提示词库</span><span>MCP 工具库</span><span>SOP 库</span><span>审批与审计</span></div></div></div></div>
+  </div>
+  <div class="m-arch-panel" data-arch-panel="value" hidden><div class="m-value"><div><b>七段共用一套数</b><span>楼栋、房间与床位只维护一次，七个子系统同口径。</span></div><div><b>床位问得到人</b><span>房源、落位与选房展示三处对齐，入住到床可追溯。</span></div><div><b>报修闭环留痕</b><span>派工、维修与评价成链，低分与高频故障可回访。</span></div><div><b>归寝有据可核</b><span>出入、查寝与申诉同源，疑似晚归筛出后人认定。</span></div><div><b>读数分摊到床</b><span>抄表按房间、账单按床位分摊，异常读数先标复核。</span></div><div><b>口径一处定义</b><span>比率、均值、分布与排名四类口径，三张看板同源。</span></div><div><b>一屏办完一件事</b><span>工作台把看、选、办、回写收在同一屏。</span></div><div><b>智能体先核后签</b><span>11 个智能体出结论与草稿，落库由人点确认。</span></div><div><b>换校只改配置</b><span>楼栋规则、分摊口径与评分细则换成本校口径。</span></div></div></div>
+  <div class="m-arch-panel" data-arch-panel="flow" hidden><div class="m-flow"><div><em>01</em><div><b>建房源底账</b><span>楼栋房间床位一次建准</span></div></div><div><em>02</em><div><b>招生源底册</b><span>学院年级班级学生入册</span></div></div><div><em>03</em><div><b>收住宿申请</b><span>申请资格核对后待落位</span></div></div><div><em>04</em><div><b>分配与入住</b><span>床位落位登记并回写台账</span></div></div><div><em>05</em><div><b>报修与维修</b><span>派工上门评价闭环</span></div></div><div><em>06</em><div><b>出入与查寝</b><span>晚归疑似筛出申诉核实</span></div></div><div><em>07</em><div><b>检查与计费</b><span>卫安评分整改、抄表分摊出账</span></div></div><div><em>08</em><div><b>公示与出数</b><span>评比指标汇总公示归档</span></div></div></div></div>
+</div></section>
+
+<section class="m-sec reveal" id="features"><div class="m-wrap">
+  <div class="m-head"><h2>产品功能：七个子系统与 11 个智能体</h2></div>
+  <div class="m-tabs" role="tablist" data-tabs="features"><button class="m-tab on" type="button" data-feat-tab="0" aria-selected="true">基础数据</button><button class="m-tab" type="button" data-feat-tab="1" aria-selected="false">入库作业</button><button class="m-tab" type="button" data-feat-tab="2" aria-selected="false">库内作业与库存</button><button class="m-tab" type="button" data-feat-tab="3" aria-selected="false">出库配送</button><button class="m-tab" type="button" data-feat-tab="4" aria-selected="false">客户服务端</button><button class="m-tab" type="button" data-feat-tab="5" aria-selected="false">客服与售后</button><button class="m-tab" type="button" data-feat-tab="6" aria-selected="false">经营分析</button><button class="m-tab" type="button" data-feat-tab="7" aria-selected="false">门户网站</button><button class="m-tab" type="button" data-feat-tab="8" aria-selected="false">AI 智能体</button></div>
+  <div class="m-feat-panel" data-feat-panel="0"><p class="m-note">3 个模块：楼栋、房间、床位三级台账一次建准，缺行待补录。</p><div class="m-feat-grid"><div</div><p class="m-note">楼栋 12 · 房间 860 · 床位 3,440 · 缺行 1</p></div><div class="m-feat-panel" data-feat-panel="1" hidden><p class="m-note">6 个模块：申请、落位、调退宿与选房展示一段走完。</p><div class="m-feat-grid"><div</div><p class="m-note">申请 3,280 · 已落位 3,160 · 调宿 86 · 退宿 42</p></div><div class="m-feat-panel" data-feat-panel="2" hidden><p class="m-note">5 个模块：一单报修派到工，评价闭环可回访。</p><div class="m-feat-grid"><div</div><p class="m-note">报修 1,240 · 派工 1,180 · 在修 54 · 已评 1,026</p></div><div class="m-feat-panel" data-feat-panel="3" hidden><p class="m-note">5 个模块：出入查寝同源，晚归申诉有据。</p><div class="m-feat-grid"><div</div><p class="m-note">出入 12,480 · 查寝 860 · 疑似晚归 3 · 申诉 2</p></div><div class="m-feat-panel" data-feat-panel="4" hidden><p class="m-note">3 个模块：检查打分到整改，异常分先标出。</p><div class="m-feat-grid"><div</div><p class="m-note">检查 860 间 · 异常 24 · 整改通知 24 · 复查 18</p></div><div class="m-feat-panel" data-feat-panel="5" hidden><p class="m-note">3 个模块：抄表分摊到床，账单发布前先核。</p><div class="m-feat-grid"><div</div><p class="m-note">抄表 860 间 · 异常 5 · 账单 3,160 · 已缴 2,804</p></div><div class="m-feat-panel" data-feat-panel="6" hidden><p class="m-note">6 个模块：评比指标一套口径，公示异议可追。</p><div class="m-feat-grid"><div</div><p class="m-note">评比 860 间 · 指标 8 · 公示稿 1 批 · 异议 12</p></div><div class="m-feat-panel" data-feat-panel="7" hidden><p class="m-note">全部子系统对外窗口，房源与费用一屏问答。</p><div class="m-feat-grid"><div</div><p class="m-note">7 个子系统 · 11 个智能体 · 四类分工 · 口径到质检</p></div><div class="m-feat-panel" data-feat-panel="8" hidden><p class="m-note">11 个智能体分四类接在环节之前，落库由岗位确认。</p><div class="m-feat-grid"></div><p class="m-note"></p></div>
+</div></section>
+
+<section class="m-sec reveal" id="highlights"><div class="m-wrap">
+  <div class="m-head"><h2>产品优势</h2></div>
+  <details class="fold" open data-key="auto"><summary>智能自动</summary><div class="fold-body"><p>11 个智能体在房源台账、申请资格、落位、派工、晚归核对、卫安评分、抄表计费与公示汇总环节先出核对结论、缺口清单与草稿；分配、派工、认定、发布与减免仍由岗位在页面上点确认。</p><ul class="vt-points"><li>结论按环节出</li><li>草稿带出处可复核</li><li>签字留在页面上</li></ul><div class="vt-metric">11 个智能体 · 11 张在线页</div></div></details><details class="fold" data-key="integrate"><summary>智能整合</summary><div class="fold-body"><p>智能体以伴随式入口挂在房源核对、住宿落位、派工、查寝核实、检查评分、抄表计费与指标填报等工作台上，带页面与身份进入；对话、现场与过程三栏同屏，会话可续、可回放。</p><ul class="vt-points"><li>伴随入口带页面与身份</li><li>三栏同屏可回放</li><li>一次会话续到底</li></ul><div class="vt-metric">7 类工作台 · 伴随入口</div></div></details><details class="fold" data-key="flex"><summary>灵活强大</summary><div class="fold-body"><p>学院年级结构、床位与性别楼层规则、分摊口径、检查评分细则与公示权重都在配置里定；加一类缓考式标记由 AI 工作台改字段后重新生成，模块与页面结构沿用。</p><ul class="vt-points"><li>加字段不动历史账单</li><li>换口径不改页面</li><li>规则按版本留存</li></ul><div class="vt-metric">7 子系统 · 31 模块配置即上线</div></div></details><details class="fold" data-key="dual"><summary>双交付</summary><div class="fold-body"><p>一次交付两份源码：应用系统源码与 AI 智能开发平台完整底座源码。拿到后可自定义、随需扩展系统功能，不必回原厂；既交付应用，也交付能力；既满足现实需求，也扩展未来场景。</p><ul class="vt-points"><li>应用源码全量交付</li><li>底座源码完整交付</li><li>底座上自定义扩展</li></ul><div class="vt-metric">2 份源码 · 1 个底座</div></div></details>
+</div></section>
+
+<section class="m-sec reveal" id="cases"><div class="m-wrap">
+  <div class="m-head"><h2>客户案例</h2></div>
+  <div class="case-tabs" role="tablist"><button class="case-tab on" type="button" data-case-tab="0" aria-selected="true">多校区本科院校 · 3.4 千床位</button><button class="case-tab" type="button" data-case-tab="1" aria-selected="false">高职院校 · 报修月均 1.2 千单</button><button class="case-tab" type="button" data-case-tab="2" aria-selected="false">独立学院 · 7 个院系</button></div>
+  <div class="case-panel" data-case-panel="0"><div class="stat">床位</div><div class="case-tags"><div><b>场景</b>房源、落位与选房展示三处各维护一套</div><div><b>做法</b>三级台账一处建准，落位回写并核对三处载体</div><div><b>成效</b>床位口径从 3 套降到 1 套</div><div><b>可复制</b>只换楼栋与学院结构</div></div></div><div class="case-panel" data-case-panel="1" hidden><div class="stat">报修</div><div class="case-tags"><div><b>场景</b>派工靠电话，评价与回访断链</div><div><b>做法</b>派工建议先出草稿，派工维修评价成链</div><div><b>成效</b>报修闭环率从 71% 升到 92%</div><div><b>可复制</b>只换在修量与紧急度阈值</div></div></div><div class="case-panel" data-case-panel="2" hidden><div class="stat">同一</div><div class="case-tags"><div><b>场景</b>水电分摊与公示口径各岗位各算一套</div><div><b>做法</b>口径一处定义，账单与看板引用同一批口径</div><div><b>成效</b>同一学期只出一套数</div><div><b>可复制</b>只换分摊口径与权重</div></div></div>
+</div></section>
+
+<section class="m-sec reveal" id="faq"><div class="m-wrap">
+  <div class="m-head"><h2>常见咨询</h2></div>
+  <details class="faq-item" open><summary>智能体会不会替我们认定晚归、发布账单？</summary><p>不会。它出核对结论、缺口清单与草稿，认定、派工、发布与减免由岗位在页面上点确认。</p></details><details class="faq-item"><summary>学生能看到别人的床位和费用吗？</summary><p>不能。用户端页面按本人取数，只有我的住宿、我的报修、我的水电费用这一类。</p></details><details class="faq-item"><summary>换一所院校要重做页面吗？</summary><p>不用。换学院结构、床位规则、分摊口径与评分细则即可，模块与页面结构沿用。</p></details><details class="faq-item"><summary>拿到 system 以后还能自己加功能吗？</summary><p>能。应用系统源码与 AI 智能开发平台完整底座源码两份一起交付，可自定义、随需扩展。</p></details>
+</div></section>
+
+<footer class="foot m-foot"><div class="m-wrap">
+  <p class="m-foot-brand"><b><a href="http://www.ccunc.com/m-5.1-about.html">北京苏柏亚科技有限公司</a></b></p>
+  <p class="m-foot-beian"><a href="http://www.beian.gov.cn/portal/registerSystemInfo?recordcode=11011502006198">京公网安备 11011502006198号</a> · <a href="https://beian.miit.gov.cn/">京ICP备14033798号</a></p>
+  <p class="m-foot-tel"><a href="tel:010-60935298">010-60935298</a> · <a href="tel:4006630810">4006630810</a></p>
+</div></footer>
+
+<nav class="m-tabbar" aria-label="底部导航">
+  <a class="on" href="http://www.ccunc.com/m-index.html"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>首页</span></a>
+  <a href="http://www.ccunc.com/m-1.1-ai-platform.html"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span>产品</span></a>
+  <a href="http://www.ccunc.com/m-2.1-solution-general.html"><svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="2"/><circle cx="18" cy="7" r="2"/><circle cx="12" cy="18" r="2"/><path d="M8 7l8 0M7 8l4 8M17 9l-4 7"/></svg><span>方案</span></a>
+  <button type="button" id="mineBtn"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg><span>我的</span></button>
+</nav>
+
+<div class="m-modal" id="applyModal" hidden>
+  <div class="m-modal-mask" data-close-modal aria-hidden="true"></div>
+  <div class="m-modal-card" role="dialog" aria-modal="true" aria-label="申请体验">
+    <div class="m-modal-hd"><b>申请体验</b><button class="m-modal-x" type="button" data-close-modal aria-label="关闭">×</button></div>
+    <form id="applyForm" novalidate data-subsystem="高校学生公寓管理系统">
+      <label class="m-field"><span>姓名<em>*</em></span><input name="name" type="text" placeholder="怎么称呼您" autocomplete="name"></label>
+      <label class="m-field"><span>手机号<em>*</em></span><input name="mobile" type="tel" inputmode="numeric" maxlength="11" placeholder="11 位手机号" autocomplete="tel"></label>
+      <label class="m-field"><span>公司名称<em>*</em></span><input name="company" type="text" placeholder="单位全称" autocomplete="organization"></label>
+      <label class="m-field"><span>所属行业</span><select name="industry"><option value="请选择">请选择</option><option value="本科院校">本科院校</option><option value="高职高专">高职高专</option><option value="独立学院">独立学院</option><option value="继续教育学院">继续教育学院</option><option value="其他">其他</option></select></label>
+      <label class="m-field"><span>企业规模</span><select name="scale"><option value="请选择">请选择</option><option value="3,000 名住校生以下">3,000 名住校生以下</option><option value="3,000~8,000 名">3,000~8,000 名</option><option value="8,000~20,000 名">8,000~20,000 名</option><option value="20,000 名以上">20,000 名以上</option></select></label>
+      <label class="m-field"><span>业务场景与需求</span><textarea name="scene" rows="3" placeholder="学院年级结构、床位规模、分摊口径、评分细则与公示权重"></textarea></label>
+      <p class="m-form-err" id="applyErr" role="alert" hidden></p>
+      <p class="m-form-ok" id="applyOk" role="status" hidden>您的申请已提交，工作人员会尽快和您联系</p>
+      <div class="m-modal-ft"><button class="m-btn m-btn--pri" id="applySubmit" type="submit">提交申请</button><button class="m-btn m-btn--line" type="button" data-close-modal>取消</button></div>
+    </form>
+  </div>
+</div>
+<script src="https://js.users.51.la/21236331.js"></script>
+<script>
+
+document.addEventListener('DOMContentLoaded',function(){
+  var $=function(s,c){return (c||document).querySelector(s)};
+  var $$=function(s,c){return Array.prototype.slice.call((c||document).querySelectorAll(s))};
+  var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var navBtn=$('#navBtn'),drawer=$('#drawer'),mask=$('#drawerMask');
+  function closeDrawer(){drawer.classList.remove('open');mask.classList.remove('open');document.body.classList.remove('lock');navBtn.setAttribute('aria-expanded','false')}
+  navBtn.addEventListener('click',function(){
+    var open=!drawer.classList.contains('open');drawer.classList.toggle('open',open);mask.classList.toggle('open',open);
+    document.body.classList.toggle('lock',open);navBtn.setAttribute('aria-expanded',open?'true':'false');
+  });
+  $$('[data-drawer-close]').forEach(function(b){b.addEventListener('click',closeDrawer)});
+  mask.addEventListener('click',closeDrawer);
+  $$('.m-nav-item[href^="#"]').forEach(function(a){a.addEventListener('click',function(){
+    closeDrawer();var t=document.querySelector(a.getAttribute('href'));
+    if(t){setTimeout(function(){t.scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'})},120)}
+  })});
+  $$('.mc').forEach(function(a){a.addEventListener('click',function(){
+    var t=document.querySelector(a.getAttribute('href'));
+    if(t){t.scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'})}
+  })});
+  var typeEl=$('[data-type] span'),lines=['七段公寓一套数','一床一账到底','智能体先核，岗位再签'];
+  if(typeEl&&!reduce){var li=0,ci=0,del=false;setInterval(function(){
+    var s=lines[li];if(del){ci--;if(ci<=0){ci=0;del=false;li=(li+1)%lines.length}}else{ci++;if(ci>=s.length){del=true}}
+    typeEl.textContent=s.slice(0,ci);
+  },170)}
+  var hTabs=$$('.demo-tab'),hScenes=$$('.demo-scene'),hi=0,hPlaying=true;
+  function showHero(i){hi=i;hTabs.forEach(function(t,k){t.classList.toggle('on',k===i);t.setAttribute('aria-selected',k===i?'true':'false')});
+    hScenes.forEach(function(p,k){p.hidden=k!==i})}
+  var hTimer=reduce?null:setInterval(function(){if(hPlaying)showHero((hi+1)%hTabs.length)},6000);
+  hTabs.forEach(function(t,i){t.addEventListener('click',function(){showHero(i);hPlaying=false})});
+  $('#heroPlayBtn').addEventListener('click',function(){hPlaying=!hPlaying;this.textContent=hPlaying?'暂停':'继续'});
+  var tabs=$$('.stage-tab'),panels=$$('.sv-app'),si=0,playing=true;
+  function showStage(i){si=i;var key=tabs[i].getAttribute('data-scene');
+    tabs.forEach(function(t,k){t.classList.toggle('on',k===i);t.setAttribute('aria-selected',k===i?'true':'false')});
+    panels.forEach(function(p,k){p.hidden=k!==i});
+    var u=$('[data-url]');if(u)u.textContent='demo.sbaiya.local/'+key;
+    var c=$('.stage-count');if(c)c.textContent='场景 '+(i+1)+' / '+tabs.length+(playing?' · 自动轮播中':' · 已暂停');
+    var pr=$('[data-prog]');if(pr)pr.style.width=((i+1)*100/tabs.length)+'%';
+  }
+  var timer=reduce?null:setInterval(function(){if(playing)showStage((si+1)%tabs.length)},6000);
+  var play=$('#playBtn');
+  play.addEventListener('click',function(){playing=!playing;play.textContent=playing?'暂停':'继续';showStage(si)});
+  $('[data-replay]').addEventListener('click',function(){showStage(si)});
+  $('[data-full]').addEventListener('click',function(){$('#stageFrame').classList.toggle('full')});
+  tabs.forEach(function(t,i){t.addEventListener('click',function(){playing=false;play.textContent='继续';showStage(i)})});
+  function bindTabs(tabSel,panelSel,attr){
+    var ts=$$(tabSel),ps=$$(panelSel);if(!ts.length)return;
+    ts.forEach(function(t,i){t.addEventListener('click',function(){
+      ts.forEach(function(x,k){x.classList.toggle('on',k===i);x.setAttribute('aria-selected',k===i?'true':'false')});
+      ps.forEach(function(p,k){p.hidden=k!==i});
+    })});
+  }
+  bindTabs('[data-arch-tab]','[data-arch-panel]','arch');
+  bindTabs('[data-feat-tab]','[data-feat-panel]','feat');
+  $$('[data-arch-tab]').forEach(function(t){t.addEventListener('click',function(){
+    var ps=$$('[data-arch-panel]'),ts=$$('[data-arch-tab]');
+    ps.forEach(function(p,k){p.hidden=(t.getAttribute('data-arch-tab')!==ts[k].getAttribute('data-arch-tab'))});
+  })});
+  $$('[data-feat-tab]').forEach(function(t){t.addEventListener('click',function(){
+    var ps=$$('[data-feat-panel]'),ts=$$('[data-feat-tab]');
+    ps.forEach(function(p,k){p.hidden=(k!==ts.indexOf(t))});
+  })});
+  function singleOpen(sel){$$(sel).forEach(function(d){d.addEventListener('toggle',function(){
+    if(d.open){$$(sel).forEach(function(x){if(x!==d)x.open=false})}
+  })})}
+  singleOpen('#highlights details.fold');singleOpen('#faq details.faq-item');
+  var ct=$$('.case-tab'),cp=$$('.case-panel');
+  ct.forEach(function(t,i){t.addEventListener('click',function(){
+    ct.forEach(function(x,k){x.classList.toggle('on',k===i)});cp.forEach(function(p,k){p.hidden=k!==i});
+  })});
+  var modal=$('#applyModal'),form=$('#applyForm'),err=$('#applyErr'),ok=$('#applyOk');
+  function openModal(){modal.hidden=false;document.body.classList.add('lock')}
+  function closeModal(){modal.hidden=true;document.body.classList.remove('lock')}
+  $$('[data-apply]').forEach(function(b){b.addEventListener('click',openModal)});
+  $$('[data-close-modal]').forEach(function(b){b.addEventListener('click',closeModal)});
+  form.addEventListener('submit',function(ev){
+    ev.preventDefault();err.hidden=true;ok.hidden=true;
+    var fd=new FormData(form),name=(fd.get('name')||'').toString().trim(),mobile=(fd.get('mobile')||'').toString().trim(),company=(fd.get('company')||'').toString().trim();
+    if(!name||!mobile||!company){err.textContent='请填写姓名、手机号与公司名称';err.hidden=false;return}
+    var industry=(fd.get('industry')||'').toString(),scale=(fd.get('scale')||'').toString();
+    if(industry==='请选择')industry='';if(scale==='请选择')scale='';
+    var body={name:name,mobile:mobile,company:company,industry:industry,scale:scale,
+      summary:'【高校学生公寓管理系统】'+(fd.get('scene')||'').toString().trim()};
+    fetch('http://sopia.cc/prod-api/api/lc/data-service/visitor_lc_sqsy_submit',{
+      method:'POST',headers:{'Content-Type':'application/json','X-App-Id':'kxltki'},body:JSON.stringify(body)
+    }).then(function(r){return r.json()}).then(function(res){
+      if(res&&res.code===200){ok.textContent='您的申请已提交，工作人员会尽快和您联系';ok.hidden=false;form.reset()}
+      else{err.textContent='提交失败，请稍后重试或致电 010-60935298 / 4006630810';err.hidden=false}
+    }).catch(function(){
+      err.textContent='提交失败，请稍后重试或致电 010-60935298 / 4006630810';err.hidden=false;
+    });
+  });
+  if(!reduce&&'IntersectionObserver' in window){
+    var io=new IntersectionObserver(function(es){es.forEach(function(en){if(en.isIntersecting){en.target.classList.add('in');io.unobserve(en.target)}})},{threshold:.08});
+    $$('.reveal').forEach(function(el){io.observe(el)});
+  }else{$$('.reveal').forEach(function(el){el.classList.add('in')})}
+});
+
+</script>
+</body>
+</html>

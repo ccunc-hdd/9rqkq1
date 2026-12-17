@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>高校学生公寓管理系统·公寓运行分析｜AI 中台 + DSH 工作台 + 指标决策</title>
+<meta name="keywords" content="公寓运行指标,入住率分析,服务效能分析,专题报表,高校公寓管理系统">
+<meta name="description" content="按月按楼栋沉淀入住率、维修时效、卫生得分与违规数据，生成五类专题分析报表，口径统一、数据自动、决策有据。">
+<meta name="theme-color" content="#1652f0">
+<link rel="stylesheet" href="https://www.huidiandian.com/statics/main/plugins/fontawesome-free-5.15.4/css/all.min.css">
+<link rel="stylesheet" href="http://sopia.cc/libs/vant/4.10.2/index.css">
+<script src="http://sopia.cc/libs/vue/3.5.26/vue.global.prod.js"></script>
+<script src="http://sopia.cc/libs/vant/4.10.2/vant.min.js"></script>
+<script src="http://sopia.cc/libs/echarts/6.1.0/echarts.simple.min.js"></script>
+<script charset="UTF-8" id="LA_COLLECT" src="https://js.users.51.la/21236331.js"></script>
+<style>
+:root{--pri:#1652f0;--pri2:#7b3ff2;--cyan:#00b6d8;--txt:#2b3a55;--sub:#6b7a99;--line:#e5eeff;}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{margin:0;padding:0;overflow-x:hidden;}
+body{background:#f4f7fd;color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC",Arial,sans-serif;font-size:14px;line-height:1.65;}
+a{text-decoration:none;color:inherit;}
+#app{padding-top:52px;overflow-x:hidden;}
+.topbar{position:fixed;left:0;right:0;top:0;height:52px;z-index:1200;display:flex;align-items:center;justify-content:space-between;padding:0 12px;background:linear-gradient(90deg,rgba(22,82,240,.97),rgba(123,63,242,.95));color:#fff;box-shadow:0 2px 12px rgba(22,82,240,.28);}
+.tb-left{display:flex;align-items:center;font-size:14px;font-weight:600;}
+.tb-left i{margin-right:7px;color:#9fe8ff;}
+.tb-right{width:40px;height:40px;display:flex;align-items:center;justify-content:center;border-radius:10px;background:rgba(255,255,255,.16);font-size:17px;}
+.hero{position:relative;overflow:hidden;padding:22px 0 26px;background:radial-gradient(80% 55% at 12% 0%,rgba(22,82,240,.18),rgba(22,82,240,0) 60%),radial-gradient(70% 50% at 92% 12%,rgba(123,63,242,.16),rgba(123,63,242,0) 62%),linear-gradient(165deg,#eef5ff,#f8fbff 46%,#eef3ff);}
+.hero canvas{position:absolute;inset:0;width:100%;height:100%;}
+.hero-in{position:relative;z-index:2;padding:0 14px;}
+.badge{display:inline-flex;align-items:center;gap:5px;font-size:11px;color:#1652f0;background:rgba(255,255,255,.9);border:1px solid #d5e4ff;border-radius:20px;padding:3px 10px;margin-bottom:12px;}
+.hero-t{font-size:25px;line-height:1.3;margin:0 0 10px;font-weight:800;background:linear-gradient(92deg,#1240c8,#7b3ff2 55%,#00a6c8);-webkit-background-clip:text;background-clip:text;color:transparent;}
+.hero-s{font-size:14px;color:#33415c;font-weight:600;margin:0 0 10px;}
+.typing{font-size:12.5px;color:#1652f0;font-weight:600;min-height:26px;background:rgba(255,255,255,.8);border:1px dashed #c8dbff;border-radius:8px;padding:4px 10px;display:inline-flex;align-items:center;gap:6px;margin-bottom:12px;}
+.hero-btns{display:flex;gap:10px;margin-bottom:14px;}
+.hero-btns .btn{flex:1;}
+.btn{min-height:44px;border-radius:12px;border:1px solid transparent;display:flex;align-items:center;justify-content:center;gap:6px;font-size:14px;padding:0 14px;}
+.btn-pri{background:linear-gradient(135deg,var(--pri),var(--pri2));color:#fff;box-shadow:0 8px 20px rgba(22,82,240,.3);}
+.btn-ghost{background:#fff;border-color:#c9dcff;color:var(--pri);}
+.hero-desc{font-size:12.5px;line-height:1.85;color:#4a5a75;background:rgba(255,255,255,.86);border:1px solid #e0eaff;border-radius:12px;padding:12px;margin:0 0 12px;}
+.sil{border-radius:14px;background:linear-gradient(160deg,#fff,#eef5ff);border:1px solid #dbe8ff;box-shadow:0 16px 36px rgba(22,82,240,.14);padding:12px;}
+.sil-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px;}
+.sil-kpi{border-radius:9px;padding:8px;color:#fff;}
+.sil-kpi b{font-size:16px;display:block;}
+.sil-kpi span{font-size:10px;opacity:.92;}
+.sil-row{display:flex;align-items:center;gap:7px;background:#fff;border:1px solid #eef1f6;border-radius:8px;padding:7px 9px;font-size:11.5px;color:#54627c;margin-bottom:6px;}
+.sil-row .grow{flex:1;}
+.sil-tag{font-size:10px;padding:1px 7px;border-radius:8px;background:#e7f5ff;color:#1971c2;}
+.block{margin:14px 12px;background:#fff;border-radius:14px;box-shadow:0 4px 18px rgba(22,82,240,.07);padding:16px 14px;}
+.block h2{font-size:17px;margin:0 0 4px;color:#1b2b4d;}
+.block .sub{font-size:12px;color:var(--sub);margin:0 0 12px;}
+.val{border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px;background:#fbfdff;}
+.val b{display:block;font-size:14px;margin-bottom:3px;}
+.val span{font-size:12.5px;color:var(--sub);}
+.pain{border-left:4px solid var(--pri);background:#f8fbff;border-radius:10px;padding:10px 12px;margin-bottom:10px;}
+.pain b{display:block;font-size:13.5px;margin-bottom:3px;}
+.pain span{font-size:12.5px;color:var(--sub);}
+.tabs{display:flex;gap:8px;margin-bottom:12px;}
+.tab{flex:1;min-height:40px;border-radius:10px;border:1px solid #dbe6fa;background:#fff;color:#46536e;font-size:13px;}
+.tab.on{background:linear-gradient(135deg,var(--pri),var(--pri2));color:#fff;border-color:transparent;}
+.fcard{border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px;}
+.fcard b{display:block;font-size:13.5px;margin-bottom:3px;}
+.fcard span{font-size:12.5px;color:var(--sub);}
+.role{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:8px;font-size:12.5px;}
+.role b{color:#1b2b4d;}
+.tl{position:relative;padding-left:20px;}
+.tl:before{content:"";position:absolute;left:6px;top:6px;bottom:6px;width:2px;background:linear-gradient(#1652f0,#7b3ff2);}
+.tl-item{position:relative;margin-bottom:12px;}
+.tl-item:before{content:"";position:absolute;left:-18px;top:7px;width:9px;height:9px;border-radius:50%;background:#1652f0;box-shadow:0 0 0 3px #e6efff;}
+.tl-item b{display:block;font-size:13.5px;}
+.tl-item span{font-size:12.5px;color:var(--sub);}
+.demo{background:linear-gradient(165deg,#12275c,#1f4bb8);border-radius:14px;padding:14px;color:#fff;}
+.demo-kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:10px;}
+.demo-kpi{background:rgba(255,255,255,.12);border-radius:10px;padding:8px 10px;}
+.demo-kpi b{display:block;font-size:16px;}
+.demo-kpi span{font-size:11px;color:#cfe0ff;}
+.demo-line{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.1);border-radius:9px;padding:8px 10px;margin-bottom:6px;font-size:12px;}
+.demo-line .grow{flex:1;}
+.demo-line em{font-style:normal;font-size:11px;color:#9fe8ff;}
+.demo-nav{display:flex;gap:8px;margin-bottom:10px;}
+.demo-nav button{flex:1;min-height:40px;border-radius:9px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#dbe6ff;font-size:12px;}
+.demo-nav button.on{background:#fff;color:#12275c;font-weight:600;}
+.tech{display:flex;flex-direction:column;gap:8px;}
+.trow{border:1px solid var(--line);border-radius:10px;padding:11px 12px;background:#fbfdff;}
+.trow b{font-size:13.5px;color:#1b2b4d;display:block;}
+.trow span{font-size:12.5px;color:var(--sub);}
+.metrics{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;}
+.metric{border-radius:12px;padding:14px;color:#fff;}
+.metric b{font-size:22px;display:block;}
+.metric span{font-size:12px;opacity:.92;}
+.cta{background:linear-gradient(140deg,#1240c8,#5a36d6 60%,#0e93b8);color:#fff;border-radius:14px;padding:22px 16px;text-align:center;margin:14px 12px;}
+.cta h2{font-size:17px;margin:0 0 8px;}
+.cta p{font-size:12.5px;color:#dce7ff;margin:0 0 14px;}
+.cta .btn{width:100%;}
+.footer{background:linear-gradient(160deg,#0e1f47,#163a7a);color:#c7d6f5;padding:22px 14px 18px;margin-top:14px;font-size:12.5px;}
+.footer h4{color:#fff;font-size:13px;margin:12px 0 6px;}
+.footer a{display:block;padding:3px 0;color:#c7d6f5;}
+.copy{border-top:1px solid rgba(255,255,255,.14);margin-top:12px;padding-top:12px;font-size:11.5px;color:#9fb6ea;}
+.drawer{padding:14px;}
+.drawer h3{margin:0 0 10px;font-size:15px;color:#1b2b4d;}
+.drawer a{display:block;min-height:44px;line-height:44px;border-bottom:1px solid #f1f5ff;font-size:14px;color:#33415c;}
+</style>
+</head>
+<body>
+<div id="app">
+<div class="topbar">
+  <a class="tb-left" href="#top"><i class="fa fa-building-o"></i>公寓管理系统 · 运行分析</a>
+  <div class="tb-right" @click="drawer=true"><i class="fa fa-bars"></i></div>
+</div>
+<van-popup v-model:show="drawer" position="right" :style="{width:'76%',height:'100%'}">
+  <div class="drawer">
+    <h3>运行分析</h3>
+    <a href="#value" @click="drawer=false">产品能力</a>
+    <a href="#features" @click="drawer=false">功能能力</a>
+    <a href="#scenes" @click="drawer=false">业务场景</a>
+    <a href="#demo" @click="drawer=false">运行演示</a>
+    <a href="#tech" @click="drawer=false">技术特点</a>
+    <a href="#metrics" @click="drawer=false">核心指标</a>
+  </div>
+</van-popup>
+
+<div class="hero" id="top">
+  <canvas id="heroCanvas"></canvas>
+  <div class="hero-in">
+    <span class="badge"><i class="fa fa-cube"></i> AI 中台 + DSH 工作台 + 公寓业务</span>
+    <h1 class="hero-t">{{ page.hero_title }}</h1>
+    <p class="hero-s">{{ page.hero_sub }}</p>
+    <div class="typing"><i class="fa fa-bolt"></i><span id="typingText"></span></div>
+    <div class="hero-btns">
+      <button class="btn btn-pri" @click="go('features')">查看功能</button>
+      <button class="btn btn-ghost" @click="go('demo')">运行演示</button>
+    </div>
+    <p class="hero-desc">{{ page.desc }}</p>
+    <div class="sil">
+      <div class="sil-kpis">
+        <div class="sil-kpi" style="background:linear-gradient(135deg,#1652f0,#4dabf7)"><b>{{ page.metrics[0][0] }}</b><span>{{ page.metrics[0][1] }}</span></div>
+        <div class="sil-kpi" style="background:linear-gradient(135deg,#0ca678,#38d9a9)"><b>{{ page.metrics[1][0] }}</b><span>{{ page.metrics[1][1] }}</span></div>
+        <div class="sil-kpi" style="background:linear-gradient(135deg,#5f3dc4,#9775fa)"><b>{{ page.metrics[2][0] }}</b><span>{{ page.metrics[2][1] }}</span></div>
+      </div>
+      <div class="sil-row" v-for="(r,i) in page.demo[0].rows.slice(0,3)" :key="i"><i class="fa fa-check-circle" style="color:#1652f0"></i><span class="grow">{{ r[0] }}</span><span class="sil-tag">{{ r[1] }}</span></div>
+    </div>
+  </div>
+</div>
+
+<div class="block" id="value">
+  <h2>为什么不一样</h2><p class="sub">AI 中台给模型与知识，DSH 工作台给作业与运行，运行分析给业务</p>
+  <div class="val" v-for="v in page.values" :key="v[0]"><b>{{ v[0] }}</b><span>{{ v[1] }}</span></div>
+</div>
+
+<div class="block">
+  <h2>三个真实麻烦</h2><p class="sub">制度落不到数据上，就会变成反复对账</p>
+  <div class="pain" v-for="p in page.pains" :key="p[0]"><b>{{ p[0] }}</b><span>{{ p[1] }}</span></div>
+</div>
+
+<div class="block" id="features">
+  <h2>功能能力</h2><p class="sub">按模块看能力，按角色看入口</p>
+  <div class="tabs"><button class="tab" :class="{on:tab===0}" @click="switchTab(0)">功能模块</button><button class="tab" :class="{on:tab===1}" @click="switchTab(1)">角色视角</button></div>
+  <div v-if="tab===0">
+    <div class="fcard" v-for="f in page.features" :key="f[0]"><b>{{ f[0] }}</b><span>{{ f[1] }}</span></div>
+    <div id="mChart" style="width:100%;height:220px"></div>
+  </div>
+  <div v-else>
+    <div class="role" v-for="r in page.roles" :key="r[0]"><b>{{ r[0] }}</b>：{{ r[1] }}（{{ r[2] }}）</div>
+    <div class="role"><b>业务人员</b>：在授权范围内用知识库、SKILL、提示词模板、MCP 工具与 SOP 流程复用本岗位工作。</div>
+  </div>
+</div>
+
+<div class="block" id="scenes">
+  <h2>业务场景</h2><p class="sub">四类场景，都能在页面里找到入口</p>
+  <div class="tl">
+    <div class="tl-item" v-for="s in page.scenes" :key="s[0]"><b>{{ s[0] }}</b><span>{{ s[1] }}</span></div>
+  </div>
+</div>
+
+<div class="block" id="demo">
+  <h2>运行演示</h2><p class="sub">三段主流程自动播放并循环</p>
+  <div class="demo">
+    <div class="demo-nav"><button v-for="(d,i) in page.demo" :key="d[0]" :class="{on:scene===i}" @click="goScene(i)">{{ d[0] }}</button></div>
+    <div class="demo-kpis"><div class="demo-kpi" v-for="(k,i) in demoKpis" :key="i"><b>{{ k[0] }}</b><span>{{ k[1] }}</span></div></div>
+    <div class="demo-line" v-for="(r,i) in demoRows" :key="i"><span class="grow">{{ r[0] }}</span><em>{{ r[1] }}</em></div>
+    <div style="font-size:11.5px;color:#9fb6ea;margin-top:8px">数据规模：{{ page.demo[scene].scale }}</div>
+  </div>
+</div>
+
+<div class="block" id="metrics">
+  <h2>核心指标</h2><p class="sub">口径来自本子系统的真实业务数据</p>
+  <div class="metrics">
+    <div class="metric" v-for="(m,i) in page.metrics" :key="m[1]" :style="{background:['linear-gradient(135deg,#1652f0,#4dabf7)','linear-gradient(135deg,#0ca678,#38d9a9)','linear-gradient(135deg,#e8590c,#ffa94d)','linear-gradient(135deg,#5f3dc4,#9775fa)'][i]}"><b>{{ m[0] }}</b><span>{{ m[1] }}</span></div>
+  </div>
+</div>
+
+<div class="block" id="tech">
+  <h2>技术特点</h2><p class="sub">三层各司其职</p>
+  <div class="tech"><div class="trow" v-for="(t,i) in page.tech" :key="t[0]"><b>0{{ i+1 }} {{ t[0] }}</b><span>{{ t[1] }}</span></div></div>
+</div>
+
+<div class="cta">
+  <h2>把 运行分析 放进你的公寓管理流程</h2>
+  <p>从一次需求梳理开始，AI 中台、DSH 工作台与本子系统一起交付</p>
+  <button class="btn btn-ghost" @click="contact=true">预约沟通</button>
+</div>
+
+<div class="footer">
+  <h4>高校学生公寓管理系统 · 运行分析</h4>
+  <div>AI 中台提供模型、知识与智能能力底座；DSH 工作台提供需求到上线的作业与运行工作台；本子系统提供公寓业务功能与页面。</div>
+  <h4>产品</h4><a href="#features">功能能力</a><a href="#scenes">业务场景</a><a href="#demo">运行演示</a>
+  <h4>能力</h4><a href="#value">AI 中台</a><a href="#tech">DSH 工作台</a><a href="#tech">知识库与 SKILL</a>
+  <h4>联系我们</h4><a href="#top" @click.prevent="contact=true">实施咨询</a><a href="#top" @click.prevent="contact=true">培训与交付</a>
+  <div class="copy">© 2026 高校学生公寓管理系统 · 运行分析<br>AI 中台 + DSH 工作台 + 公寓业务一体化</div>
+</div>
+
+<van-dialog v-model:show="contact" title="预约沟通" show-cancel-button @confirm="contact=false">
+  <div style="padding:16px;font-size:13px;color:#4a5a75">我们会在一个工作日内与你联系，一起梳理本子系统的实施范围与推进节奏。</div>
+</van-dialog>
+</div>
+<script>
+var PAGE = {"short": "运行分析", "title": "高校学生公寓管理系统·公寓运行分析｜AI 中台 + DSH 工作台 + 指标决策", "desc": "按月按楼栋沉淀入住率、维修时效、卫生得分与违规数据，生成五类专题分析报表，口径统一、数据自动、决策有据。", "hero_title": "口径统一的指标，自己长出来的分析", "hero_sub": "月度快照 · 多维对比 · 专题报表 · 改进建议", "values": [["口径统一", "指标定义一次沉淀、反复使用"], ["数据自动来", "指标直接取自六个业务子系统，不用人工填报"], ["看板与报表并存", "看板看趋势，报表看结论与建议"], ["决策有据", "入住率、时效、卫生与收缴同屏对比"]], "pains": [["每次统计口径不一致", "同一指标两个人算出两个数"], ["数据靠人工汇总", "月底收表、粘贴、对账，费时还易错"], ["决策凭印象", "资源该往哪调，没有数据支撑"]], "features": [["运行指标快照", "按月按楼栋沉淀床位数入住率维修卫生违规等指标"], ["分析报表", "五类专题报表，交叉分析与导出"], ["运行总览看板", "入住率、报修、卫生与违规一屏"], ["入住率分析", "楼栋对比、空床分布与月度趋势"], ["服务效能分析", "报表类型分布、维修时长与报修量趋势"]], "roles": [["公寓管理科科长", "看总览与专题报表、确认月度快照", "运行总览工作台"], ["后勤保障主管", "看费用与维修成本、提改进建议", "服务效能分析看板"], ["公寓管理员", "汇总并确认指标快照", "运行指标快照列表"]], "scenes": [["月初汇总上月各楼栋指标形成快照", "入住率、维修时长、卫生均分、违规起数"], ["月度例会打开总览看板对比楼栋", "确定下月资源调配重点"], ["季度末生成服务效能报表并归档", "输出维修时长趋势与改进建议"], ["按学院与楼栋交叉分析入住率", "支撑招生计划与房源规划"]], "demo": [{"title": "汇总指标", "note": "左侧点「生成快照」，右侧指标卡与趋势图变化", "scale": "12 条快照、6 栋楼、3 个月", "rows": [["运行分析 · 第 1 条记录", "待处理", "公寓管理员", "09:12"], ["运行分析 · 第 2 条记录", "办理中", "楼栋宿管员", "10:24"], ["运行分析 · 第 3 条记录", "已完成", "学院辅导员", "11:36"]], "kpis": [["93.7%", "平均入住率"], ["12", "月度快照"], ["8", "分析报表"], ["5", "专题类型"]]}, {"title": "对比楼栋", "note": "切换图表维度，柱状图按楼栋重排", "scale": "入住率、空床、晚归三类指标", "rows": [["运行分析 · 第 1 条记录", "待处理", "公寓管理员", "09:13"], ["运行分析 · 第 2 条记录", "办理中", "楼栋宿管员", "10:25"], ["运行分析 · 第 3 条记录", "已完成", "学院辅导员", "11:37"]], "kpis": [["93.7%", "平均入住率"], ["12", "月度快照"], ["8", "分析报表"], ["5", "专题类型"]]}, {"title": "生成报表", "note": "选择报表类型与范围，结论与建议出现在右侧", "scale": "8 份报表、5 种类型", "rows": [["运行分析 · 第 1 条记录", "待处理", "公寓管理员", "09:14"], ["运行分析 · 第 2 条记录", "办理中", "楼栋宿管员", "10:26"], ["运行分析 · 第 3 条记录", "已完成", "学院辅导员", "11:38"]], "kpis": [["93.7%", "平均入住率"], ["12", "月度快照"], ["8", "分析报表"], ["5", "专题类型"]]}], "tech": [["指标沉淀", "快照按月按楼栋落库，历史可回溯"], ["图表呈现", "ECharts 柱状饼图折线按维度切换"], ["取数口径", "指标直接来自业务表，避免二次录入"], ["AI 中台", "依据指标快照生成分析结论初稿"], ["DSH 工作台", "看板与报表配置发布"]], "metrics": [["93.7%", "平均入住率"], ["12", "月度快照"], ["8", "分析报表"], ["5", "专题类型"]]};
+var App = {
+  data: function () { return { page: PAGE, tab: 0, scene: 0, drawer: false, contact: false, demoRows: [], demoKpis: [] }; },
+  mounted: function () {
+    this.renderScene(0); this.typeTitle(); this.heroCanvas(); var self0 = this; setTimeout(function () { self0.mChart(); }, 700);
+    var self = this;
+    setInterval(function () { self.renderScene((self.scene + 1) % self.page.demo.length); }, 4200);
+  },
+  methods: {
+    switchTab: function (i) { this.tab = i; var self = this; setTimeout(function () { self.mChart(); }, 60); },
+    mChart: function () {
+      var el = document.getElementById('mChart'); if (!el || !window.echarts) return;
+      if (this.chart) { this.chart.dispose(); }
+      this.chart = echarts.init(el);
+      this.chart.setOption({
+        grid: { left: 40, right: 12, top: 24, bottom: 44 },
+        xAxis: { type: 'category', data: this.page.metrics.map(function (m) { return m[1]; }), axisLabel: { fontSize: 10, interval: 0, rotate: 16 } },
+        yAxis: { type: 'value', axisLabel: { fontSize: 10 } },
+        series: [{ type: 'bar', data: this.page.metrics.map(function (m) { var n = parseFloat(String(m[0]).replace(/[^0-9.]/g, '')); return isNaN(n) ? 10 : n; }), barMaxWidth: 30, itemStyle: { color: '#1652f0', borderRadius: [5, 5, 0, 0] } }]
+      });
+      this.chart.resize();
+    },
+    go: function (id) { var el = document.getElementById(id); if (el) el.scrollIntoView({ behavior: 'smooth' }); },
+    goScene: function (i) { this.renderScene(i); },
+    renderScene: function (i) { this.scene = i; this.demoRows = this.page.demo[i].rows; this.demoKpis = this.page.demo[i].kpis; },
+    typeTitle: function () {
+      var text = this.page.hero_sub, i = 0, el = document.getElementById('typingText');
+      setInterval(function () { i++; if (el) el.textContent = text.slice(0, i); if (i >= text.length) i = 0; }, 90);
+    },
+    heroCanvas: function () {
+      var cv = document.getElementById('heroCanvas'); if (!cv) return;
+      var ctx = cv.getContext('2d'); var W = cv.width = cv.offsetWidth, H = cv.height = cv.offsetHeight;
+      var pts = []; for (var i = 0; i < 26; i++) pts.push({ x: Math.random() * W, y: Math.random() * H, r: Math.random() * 1.6 + .6, vx: (Math.random() - .5) * .3, vy: (Math.random() - .5) * .3 });
+      function draw() {
+        ctx.clearRect(0, 0, W, H);
+        pts.forEach(function (p) { p.x += p.vx; p.y += p.vy; if (p.x < 0 || p.x > W) p.vx *= -1; if (p.y < 0 || p.y > H) p.vy *= -1; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fillStyle = 'rgba(22,82,240,.32)'; ctx.fill(); });
+        requestAnimationFrame(draw);
+      }
+      draw();
+    }
+  }
+};
+var app = Vue.createApp(App); app.use(vant); app.mount('#app');
+window.addEventListener('resize', function () { var el = document.getElementById('mChart'); if (el && window.echarts) { var ins = echarts.getInstanceByDom(el); if (ins) ins.resize(); } });
+</script>
+</body>
+</html>

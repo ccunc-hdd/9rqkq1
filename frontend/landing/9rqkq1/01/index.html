@@ -1,0 +1,1218 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>公寓房源管理｜AI 中台 + DSH 工作台 + 房源床位一体化</title>
+<meta name="keywords" content="公寓房源管理,楼栋房间床位,房源调整,床位分配,高校公寓管理系统,AI中台,DSH工作台">
+<meta name="description" content="以楼栋、房间、床位三级档案为底座，把公寓住宿资源变成可分配、可核对、可分析的活数据，配套房源工作台、床位分布看板与床位拖拽分配台。">
+<link rel="stylesheet" href="https://www.huidiandian.com/statics/main/plugins/fontawesome-free-5.15.4/css/all.min.css">
+<link rel="stylesheet" href="https://www.huidiandian.com/statics/main/plugins/element-ui/2.15.6/theme-chalk/index.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--pri:#1f6feb;--pri2:#3d8bff;--ink:#0b1b33;--sub:#5a6c8c;--line:#e3ecfb;--bg:#f4f7fb;--ok:#0ca678;--warn:#f59f00;--bad:#e03131}
+html{scroll-behavior:smooth}
+body{font-family:"Microsoft YaHei","PingFang SC",Arial,sans-serif;color:var(--ink);line-height:1.7;background:#fff;overflow-x:hidden}
+[v-cloak]{display:none}
+a{text-decoration:none;color:inherit}
+button{font-family:inherit}
+.wrap{width:min(1200px,calc(100% - 48px));margin:0 auto}
+section[id],header[id],footer[id]{scroll-margin-top:64px}
+.reveal{opacity:0;transform:translateY(18px);transition:opacity .7s ease,transform .7s ease}
+.reveal.in{opacity:1;transform:none}
+
+/* 导航 */
+.nav{position:fixed;top:0;left:0;right:0;height:64px;z-index:100;background:transparent;border-bottom:1px solid transparent;transition:background .25s,box-shadow .25s,border-color .25s}
+.nav.solid{background:rgba(255,255,255,.97);border-bottom-color:var(--line);box-shadow:0 8px 24px rgba(11,27,51,.08)}
+.nav-inner{height:64px;display:flex;align-items:center;justify-content:space-between;gap:22px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:17px;color:var(--ink);white-space:nowrap}
+.logo{width:32px;height:32px;border-radius:9px;background:linear-gradient(135deg,var(--pri),#72b4ff);display:grid;place-items:center;color:#fff;box-shadow:0 6px 16px rgba(31,111,235,.28);flex:0 0 32px}
+.logo svg{width:20px;height:20px}
+.menu{display:flex;align-items:center;gap:28px;list-style:none;margin:0;padding:0}
+.menu-item{position:relative;padding:20px 0}
+.menu-item>a{font-size:14px;font-weight:600;color:var(--ink);display:flex;align-items:center;gap:6px;cursor:pointer}
+.menu-item>a i{font-size:11px;color:var(--sub);transition:transform .2s}
+.menu-item:hover>a i{transform:rotate(180deg)}
+.menu-item.active>a{color:var(--pri)}
+.drop{position:absolute;top:60px;left:-18px;width:212px;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 18px 44px rgba(11,27,51,.13);padding:8px;opacity:0;visibility:hidden;transform:translateY(6px);transition:.2s}
+.menu-item:hover .drop{opacity:1;visibility:visible;transform:none}
+.drop a{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:8px;font-size:13px;color:#33415c}
+.drop a:hover{background:#f2f6ff;color:var(--pri)}
+.drop i{width:16px;color:var(--pri);text-align:center;font-size:12px}
+.nav-btn{border:0;border-radius:999px;padding:10px 20px;background:linear-gradient(90deg,var(--pri),var(--pri2));color:#fff;font-size:13.5px;font-weight:700;cursor:pointer;box-shadow:0 8px 20px rgba(31,111,235,.24);white-space:nowrap}
+.nav-btn:hover{filter:brightness(1.06)}
+
+/* HERO */
+.hero{position:relative;height:550px;padding-top:64px;overflow:hidden;background:linear-gradient(135deg,#f8fbff 0%,#ecf4ff 52%,#dcebff 100%)}
+.hero::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(31,111,235,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(31,111,235,.055) 1px,transparent 1px);background-size:52px 52px;mask-image:linear-gradient(180deg,rgba(0,0,0,.9),transparent 88%)}
+.particles{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.hero-inner{position:relative;z-index:2;height:486px;display:grid;grid-template-columns:1.04fr .96fr;gap:36px;align-items:center}
+.tag{display:inline-flex;align-items:center;gap:7px;padding:6px 13px;border-radius:999px;background:rgba(255,255,255,.75);border:1px solid #cfe0fb;color:#24508f;font-size:12px;font-weight:600;box-shadow:0 6px 18px rgba(31,111,235,.08)}
+.tag i{color:var(--pri)}
+.hero h1{font-size:42px;line-height:1.32;font-weight:800;letter-spacing:0;margin:16px 0 10px;min-height:112px}
+.caret{color:var(--pri);font-weight:400;animation:blink 1s step-end infinite}
+@keyframes blink{50%{opacity:0}}
+.hero-sub{font-size:17px;color:#29456f;letter-spacing:1.4px;margin-bottom:8px}
+.hero-value{font-size:14.5px;color:var(--sub);max-width:540px;margin-bottom:22px}
+.hero-actions{display:flex;gap:12px;margin-bottom:18px;flex-wrap:wrap}
+.btn-main,.btn-ghost{border:0;border-radius:999px;padding:12px 24px;font-size:14.5px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:8px;transition:transform .2s,box-shadow .2s}
+.btn-main{background:linear-gradient(90deg,var(--pri),var(--pri2));color:#fff;box-shadow:0 12px 26px rgba(31,111,235,.28)}
+.btn-ghost{background:rgba(255,255,255,.78);color:#1e4f9c;border:1px solid #bcd4fb}
+.btn-main:hover,.btn-ghost:hover{transform:translateY(-2px);box-shadow:0 16px 30px rgba(31,111,235,.2)}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chips span{padding:5px 11px;border-radius:999px;background:rgba(255,255,255,.7);border:1px solid #d5e4fb;color:#33527c;font-size:12px}
+.hero-visual{position:relative;display:flex;justify-content:flex-end;align-items:center;transition:transform .12s linear}
+.screen{width:100%;max-width:480px;height:320px;background:#fff;border:1px solid #d7e5fb;border-radius:16px;box-shadow:0 26px 64px rgba(18,54,110,.17);overflow:hidden}
+.screen-bar{height:34px;display:flex;align-items:center;gap:6px;padding:0 12px;background:#f8fbff;border-bottom:1px solid var(--line);font-size:11px;color:var(--sub)}
+.screen-bar i{width:7px;height:7px;border-radius:50%;background:#d7e4f8}
+.screen-bar i:nth-child(1){background:#ffb3b3}.screen-bar i:nth-child(2){background:#ffe08a}.screen-bar i:nth-child(3){background:#a9e5c9}
+.screen-bar span{margin-left:6px;font-weight:600;color:#4c6285}
+.screen-body{display:grid;grid-template-columns:56px 1fr;height:285px}
+.screen-side{background:#f8fbff;border-right:1px solid var(--line);padding:12px 10px;display:flex;flex-direction:column;gap:8px}
+.screen-side b{display:block;height:7px;border-radius:4px;background:#e2ecfb}
+.screen-side b:first-child{background:#bcd7ff}
+.screen-main{padding:12px}
+.screen-metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px}
+.screen-metrics div{background:#f5f9ff;border:1px solid #e8f0fd;border-radius:6px;padding:6px}
+.screen-metrics i{display:block;width:16px;height:5px;border-radius:3px;background:#cfe0fa;margin-bottom:4px}
+.screen-metrics b{display:block;width:24px;height:6px;border-radius:3px;background:#8fb9f8}
+.screen-grid{display:grid;grid-template-columns:repeat(8,1fr);gap:5px;margin-bottom:10px}
+.screen-grid span{height:18px;border-radius:4px;background:#e9eff9;border:1px solid #e1eaf7}
+.screen-grid span.free{background:#e7f8f1;border-color:#b8ead8}
+.screen-lines i{display:block;height:6px;border-radius:3px;background:#eef3fb;margin-bottom:6px}
+.screen-lines i:nth-child(1){width:100%}.screen-lines i:nth-child(2){width:86%}.screen-lines i:nth-child(3){width:72%}
+.float-card{position:absolute;left:-8px;bottom:12px;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 16px 36px rgba(18,54,110,.15);padding:10px 14px;display:flex;gap:10px;align-items:center}
+.float-card>i{width:34px;height:34px;border-radius:10px;background:#eaf2ff;color:var(--pri);display:grid;place-items:center;font-size:15px}
+.float-card b{display:block;font-size:12.5px}
+.float-card span{display:block;font-size:10.5px;color:var(--sub)}
+
+/* 通用区块 */
+.section{padding:80px 0}
+.section.alt{background:linear-gradient(180deg,#f8fbff,#f4f7fb)}
+.sec-head{text-align:center;max-width:760px;margin:0 auto 34px}
+.kicker{display:inline-block;font-size:11.5px;font-weight:700;color:var(--pri);background:#eaf2ff;border:1px solid #d5e6ff;border-radius:999px;padding:4px 11px;letter-spacing:1px}
+.sec-head h2{font-size:30px;line-height:1.35;margin:10px 0 8px}
+.sec-head p{font-size:14px;color:var(--sub)}
+
+/* 价值 */
+.value-grid{display:grid;grid-template-columns:1fr 1fr;gap:36px;align-items:center}
+.value-item{display:flex;gap:14px;padding:16px 16px 16px 0;border-left:4px solid transparent;transition:.2s}
+.value-item.active{border-left-color:var(--pri);background:linear-gradient(90deg,#f4f8ff,transparent)}
+.vnum{font-size:12px;font-weight:800;color:var(--pri);background:#eaf2ff;border-radius:999px;width:28px;height:28px;display:grid;place-items:center;flex:0 0 28px;margin-top:2px}
+.value-item b{font-size:16px}
+.value-item p{font-size:13.5px;color:var(--sub);margin-top:2px}
+.struct-card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px;box-shadow:0 18px 48px rgba(18,54,110,.08)}
+.struct-head{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:700;margin-bottom:18px}
+.struct-head span{font-weight:400;color:var(--sub);font-size:11px;border:1px solid var(--line);padding:1px 7px;border-radius:999px}
+.struct-bar{display:grid;grid-template-columns:44px 1fr 64px;gap:10px;align-items:center;margin-bottom:14px;padding:8px;border-radius:8px;transition:.2s}
+.struct-bar.active{background:#f3f8ff}
+.struct-bar>span{font-size:12px;font-weight:700}
+.bar{height:12px;background:#eef3fb;border-radius:999px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--pri),#7db6ff);transition:.2s}
+.struct-bar em{font-size:11px;color:var(--sub);font-style:normal;text-align:right}
+.legend{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px;padding-top:14px;border-top:1px dashed var(--line);transition:.2s}
+.legend.active{background:#f8fbff;border-radius:8px;padding:10px}
+.legend span{font-size:11px;color:var(--sub);display:flex;align-items:center;gap:5px}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+.struct-hint{font-size:11.5px;color:var(--sub);margin-top:12px;min-height:18px}
+
+/* 痛点 */
+.pain-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.pain-card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:24px;transition:.25s}
+.pain-card:hover{transform:translateY(-4px);border-color:#bcd4ff;box-shadow:0 18px 40px rgba(18,54,110,.1)}
+.pain-card>i{font-size:20px;color:var(--pri);background:#eaf2ff;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;margin-bottom:14px}
+.pain-card h3{font-size:17px;margin-bottom:8px}
+.pain-card p{font-size:13.5px;color:var(--sub);min-height:70px}
+.pain-card em{display:block;color:var(--bad);font-style:normal;font-size:12.5px;background:#fff5f5;border:1px solid #ffe0e0;border-radius:8px;padding:7px 9px;margin:10px 0}
+.pain-card a{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--pri);font-weight:700;cursor:pointer}
+
+/* 功能能力 */
+.tabs{display:flex;justify-content:center;gap:10px;margin-bottom:26px}
+.tabs button{border:1px solid #d5e4fb;background:#fff;color:#33527c;border-radius:999px;padding:9px 18px;font-size:13px;font-weight:700;cursor:pointer;transition:.2s}
+.tabs button i{margin-right:5px}
+.tabs button.on{background:linear-gradient(90deg,var(--pri),var(--pri2));color:#fff;border-color:var(--pri);box-shadow:0 10px 22px rgba(31,111,235,.22)}
+.feature-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.feature-card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:22px;min-height:202px;transition:.25s;display:flex;flex-direction:column}
+.feature-card:hover{transform:translateY(-4px);border-color:#bcd4ff;box-shadow:0 18px 40px rgba(18,54,110,.1)}
+.feature-card>i{width:42px;height:42px;border-radius:12px;background:#eef5ff;color:var(--pri);display:grid;place-items:center;font-size:18px;margin-bottom:12px;transition:.25s}
+.feature-card:hover>i{background:var(--pri);color:#fff}
+.feature-card h3{font-size:15.5px;margin-bottom:6px}
+.feature-card p{font-size:13px;color:var(--sub);flex:1}
+.feature-card a{font-size:12px;color:var(--pri);font-weight:700;margin-top:10px;display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+.role-list{display:flex;flex-direction:column;gap:12px}
+.role-row{display:grid;grid-template-columns:28% 52% 20%;gap:16px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 20px;transition:.2s}
+.role-row:hover{border-color:#bcd4ff;box-shadow:0 12px 28px rgba(18,54,110,.08)}
+.role-name{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:700}
+.role-name i{color:var(--pri);font-size:18px}
+.role-row p{font-size:13px;color:var(--sub);margin:0}
+.link-btn{border:1px solid #cfe1fb;background:#f6faff;color:var(--pri);border-radius:8px;padding:8px 10px;font-size:12px;font-weight:700;cursor:pointer}
+.link-btn:hover{background:var(--pri);color:#fff;border-color:var(--pri)}
+
+/* 业务场景 */
+.scene-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+.scene-card{position:relative;background:#fff;border:1px solid var(--line);border-radius:16px;padding:24px 20px;min-height:280px;cursor:pointer;transition:.25s;overflow:hidden}
+.scene-card:hover{transform:translateY(-4px);border-color:#bcd4ff;box-shadow:0 18px 40px rgba(18,54,110,.1)}
+.scene-card.pulse{animation:pulse 1.2s ease}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(31,111,235,0)}45%{box-shadow:0 0 0 6px rgba(31,111,235,.14)}}
+.scene-no{font-size:44px;font-weight:800;color:#dbe9ff;line-height:1;display:block;margin-bottom:18px;transition:.25s}
+.scene-card:hover .scene-no{color:var(--pri)}
+.scene-card h3{font-size:16px;margin-bottom:8px}
+.scene-card p{font-size:13px;color:var(--sub);min-height:80px}
+.scene-meta{font-size:11px;color:#33527c;background:#f4f8ff;border:1px solid #e3eefc;border-radius:999px;padding:3px 8px;display:inline-block}
+.scene-link{position:absolute;right:20px;bottom:18px;font-size:12px;color:var(--pri);font-weight:700}
+
+/* 演示 */
+.demo-section{background:linear-gradient(180deg,#f4f8ff,#eef5ff)}
+.demo-shell{display:grid;grid-template-columns:34% 66%;background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:0 24px 60px rgba(18,54,110,.12);min-height:560px}
+.demo-control{background:#fbfdff;border-right:1px solid var(--line);padding:16px;display:flex;flex-direction:column;gap:14px}
+.demo-scenes{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.demo-scenes button{border:1px solid #d5e4fb;background:#fff;color:#33527c;border-radius:8px;padding:8px 4px;font-size:12px;font-weight:700;cursor:pointer}
+.demo-scenes button.on{background:var(--pri);border-color:var(--pri);color:#fff}
+.demo-menu{background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px}
+.menu-title{font-size:11.5px;font-weight:800;color:#33527c;padding:3px 6px 7px;border-bottom:1px solid #f0f5fd;margin-bottom:5px}
+.menu-title i{color:var(--pri);margin-right:5px}
+.demo-menu a{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:7px;font-size:12.5px;color:#33415c;cursor:pointer}
+.demo-menu a i{width:14px;color:var(--sub);font-size:11px}
+.demo-menu a.on{background:#eef5ff;color:var(--pri);font-weight:700}
+.demo-menu a.on i{color:var(--pri)}
+.demo-actions{display:flex;flex-wrap:wrap;gap:8px}
+.mini-main,.mini-ghost{border:0;border-radius:8px;padding:8px 10px;font-size:12px;font-weight:700;cursor:pointer}
+.mini-main{background:var(--pri);color:#fff}
+.mini-ghost{background:#fff;color:#33527c;border:1px solid #d5e4fb}
+.mini-main:hover{filter:brightness(1.07)}
+.mini-ghost:hover{border-color:var(--pri);color:var(--pri)}
+.demo-log{flex:1;background:#f7faff;border:1px solid var(--line);border-radius:10px;padding:9px 10px;overflow:auto;min-height:100px}
+.log-title{font-size:10.5px;font-weight:800;color:#33527c;margin-bottom:5px}
+.log-line{font-size:10.5px;color:var(--sub);line-height:1.6;border-bottom:1px dashed #e8f0fd;padding:4px 0}
+.log-line span{color:var(--pri);margin-right:5px;font-weight:700}
+.demo-canvas{position:relative;padding:16px;display:flex;flex-direction:column;gap:10px;background:#f2f7ff;min-width:0}
+.browser{background:#fff;border:1px solid #dbe8fb;border-radius:12px;overflow:hidden;flex:1;display:flex;flex-direction:column;min-height:0}
+.browser-bar{height:36px;display:flex;align-items:center;gap:7px;padding:0 12px;background:#f8fbff;border-bottom:1px solid var(--line);font-size:11px;color:var(--sub);flex:0 0 36px}
+.browser-bar i{width:6px;height:6px;border-radius:50%;background:#d7e4f8}
+.browser-bar i:nth-child(1){background:#ffb3b3}.browser-bar i:nth-child(2){background:#ffe08a}.browser-bar i:nth-child(3){background:#a9e5c9}
+.browser-bar span{margin-left:5px;font-weight:600;color:#4c6285}
+.browser-bar em{margin-left:auto;font-style:normal;font-size:10px;color:#a96500;background:#fff7e6;border:1px solid #ffe2a8;padding:1px 6px;border-radius:999px}
+.browser-body{padding:12px;flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column}
+.demo-metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px;flex:0 0 auto}
+.demo-metric{position:relative;border-radius:9px;padding:8px 10px;min-height:58px;border:1px solid #e3edfb;overflow:hidden}
+.m0{background:linear-gradient(135deg,#eef5ff,#e3efff)}.m1{background:linear-gradient(135deg,#effaf6,#e2f7ee)}.m2{background:linear-gradient(135deg,#fff8ec,#ffefd2)}.m3{background:linear-gradient(135deg,#f4f1ff,#eae4ff)}
+.demo-metric span{font-size:10.5px;color:var(--sub);display:block}
+.demo-metric b{font-size:19px;line-height:1.1}
+.demo-metric i{position:absolute;right:8px;bottom:6px;font-size:18px;color:rgba(31,111,235,.2)}
+.demo-content{flex:1;min-height:0;overflow:hidden}
+
+.pill{display:inline-block;font-style:normal;font-size:10px;line-height:1.6;padding:1px 6px;border-radius:999px;background:#eef3fb;color:var(--sub);white-space:nowrap}
+.pill.ok{background:#e9f9f1;color:#087a57}
+.pill.wait{background:#fff7e6;color:#a96500}
+.pill.bad{background:#fff0f0;color:#b42323}
+.import-line{font-size:10.5px;color:var(--pri);padding:5px 2px 0;display:flex;align-items:center;gap:6px}
+
+/* 演示场景 1 */
+.s0-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;margin-bottom:8px}
+.building-card{flex:1;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fbfdff}
+.bc-head{display:flex;gap:8px;align-items:center}
+.bc-head>i{width:28px;height:28px;border-radius:8px;background:#eaf2ff;color:var(--pri);display:grid;place-items:center;font-size:13px}
+.bc-head b{font-size:13px;display:block}
+.bc-head span{font-size:10.5px;color:var(--sub);display:block}
+.bc-stats{display:flex;gap:16px;margin-top:8px}
+.bc-stats b{font-size:15px}
+.bc-stats span{font-size:10px;color:var(--sub);margin-left:3px}
+.s0-tabs{display:flex;gap:6px}
+.s0-tabs button{border:1px solid #d5e4fb;background:#fff;color:#33527c;border-radius:7px;padding:6px 9px;font-size:10.5px;font-weight:700;cursor:pointer}
+.s0-tabs button.on{background:var(--pri);border-color:var(--pri);color:#fff}
+.room-table{background:#fff;border:1px solid var(--line);border-radius:10px;overflow:auto;flex:1;min-height:0}
+.th,.tr{display:grid;grid-template-columns:1.1fr 1.1fr .7fr .7fr .8fr;gap:6px;padding:7px 10px;font-size:11px;align-items:center}
+.th{background:#f7faff;color:var(--sub);font-weight:700}
+.tr{border-top:1px solid #f0f5fd}
+.empty{padding:20px;text-align:center;font-size:11px;color:var(--sub)}
+.bed-grid{display:grid;grid-template-columns:repeat(8,1fr);gap:5px;overflow:auto;flex:1;min-height:0;align-content:start}
+.bed-cell{font-size:9.5px;text-align:center;padding:5px 2px;border-radius:4px;border:1px solid #cdebd9;background:#e9f9f1;color:#087a57}
+
+/* 演示场景 2 */
+.scene1{display:grid;grid-template-columns:42% 58%;gap:10px;height:100%;min-height:0}
+.adj-list{overflow:auto;min-height:0}
+.adj-filter{display:flex;gap:4px;margin-bottom:6px;flex-wrap:wrap}
+.adj-filter button{border:1px solid #d5e4fb;background:#fff;color:#33527c;border-radius:6px;padding:3px 7px;font-size:10px;cursor:pointer}
+.adj-filter button.on{background:var(--pri);border-color:var(--pri);color:#fff}
+.adj-item{display:flex;justify-content:space-between;gap:6px;padding:7px 8px;border:1px solid #eef3fb;border-radius:7px;margin-bottom:5px;cursor:pointer;background:#fff}
+.adj-item.on{border-color:var(--pri);background:#f4f8ff}
+.adj-item b{font-size:10.5px;display:block}
+.adj-item span{font-size:10px;color:var(--sub);display:block}
+.adj-detail{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:8px;overflow:auto;min-height:0}
+.ad-head{display:flex;justify-content:space-between;align-items:center}
+.ad-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.ad-grid div{background:#f8fbff;border:1px solid #eef3fb;border-radius:6px;padding:6px}
+.ad-grid span{font-size:9.5px;color:var(--sub);display:block}
+.ad-grid b{font-size:11px}
+.ad-compare{display:grid;grid-template-columns:1fr 24px 1fr;gap:6px;align-items:center}
+.ad-compare>div{background:#f8fbff;border:1px solid #eef3fb;border-radius:6px;padding:8px;text-align:center}
+.ad-compare span{font-size:9.5px;color:var(--sub);display:block}
+.ad-compare b{font-size:11.5px}
+.ad-compare i{color:var(--pri);text-align:center}
+.ad-actions{display:flex;gap:8px;margin-top:auto}
+
+/* 演示场景 3 */
+.scene2{display:grid;grid-template-columns:30% 70%;gap:10px;height:100%;min-height:0}
+.student-panel,.bed-panel{background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px;display:flex;flex-direction:column;min-height:0}
+.sp-head,.bp-head{display:flex;justify-content:space-between;font-size:10.5px;padding-bottom:6px;border-bottom:1px solid #f0f5fd;margin-bottom:6px}
+.sp-head span,.bp-head span{color:var(--sub);font-size:9.5px}
+.student-list{overflow:auto;flex:1;min-height:0}
+.student-card{border:1px solid #eef3fb;border-radius:7px;padding:5px 7px;margin-bottom:5px;cursor:grab;background:#fbfdff}
+.student-card.on{border-color:var(--pri);background:#eef5ff}
+.student-card b{font-size:10.5px;display:block}
+.student-card span{font-size:9px;color:var(--sub);display:block}
+.student-card em{font-size:9px;color:var(--pri);font-style:normal}
+.building-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;overflow:auto;flex:1;min-height:0}
+.building-block{border:1px solid #eef3fb;border-radius:7px;padding:6px;background:#fbfdff}
+.bb-head{display:flex;justify-content:space-between;font-size:9.5px;margin-bottom:5px}
+.bb-head span{color:var(--sub);font-size:8.5px}
+.bed-grid-mini{display:grid;grid-template-columns:repeat(4,1fr);gap:3px}
+.bed-mini{border:1px solid #cdebd9;background:#e9f9f1;border-radius:3px;padding:3px 1px;text-align:center;cursor:pointer;font-size:8px;color:#087a57;min-height:28px}
+.bed-mini.used{background:#eef1f6;border-color:#e1e6ef;color:#8a97ab;cursor:not-allowed}
+.bed-mini b{display:block;font-size:8.5px}
+.bed-mini span{display:block;font-size:7.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.demo-hint{font-size:11px;color:var(--sub);display:flex;align-items:center;gap:6px;padding:0 4px}
+.demo-hint i{color:var(--pri)}
+
+/* 演示内表单 */
+.demo-modal-mask{position:absolute;inset:0;background:rgba(11,27,51,.26);display:grid;place-items:center;z-index:8;border-radius:12px}
+.demo-modal{width:300px;background:#fff;border-radius:12px;padding:16px;box-shadow:0 24px 54px rgba(11,27,51,.2)}
+.demo-modal h4{font-size:13px;margin-bottom:10px}
+.demo-modal label{display:block;font-size:10.5px;color:var(--sub);margin:7px 0 3px}
+.demo-modal input{width:100%;border:1px solid #d5e4fb;border-radius:6px;padding:7px 8px;font-size:12px;outline:none}
+.demo-modal input:focus{border-color:var(--pri)}
+.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}
+
+/* 技术特点 */
+.tech-grid{display:grid;grid-template-columns:36% 64%;gap:48px;align-items:start}
+.tech-left{position:sticky;top:96px}
+.tech-left h2{font-size:30px;line-height:1.35;margin:10px 0 14px}
+.tech-left p{color:var(--sub);font-size:13.5px}
+.tech-intro{background:#f8fbff;border:1px solid var(--line);border-radius:14px;padding:20px;margin-bottom:18px;font-size:13px;color:#33415c}
+.tech-intro p+p{margin-top:8px}
+.acc{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.acc-item+.acc-item{border-top:1px solid var(--line)}
+.acc-head{width:100%;display:flex;align-items:center;gap:12px;padding:16px 18px;background:none;border:0;cursor:pointer;text-align:left}
+.acc-head span{font-size:12px;font-weight:800;color:var(--pri)}
+.acc-head b{font-size:14px;flex:1}
+.acc-head i{color:var(--sub);font-size:12px}
+.acc-body{max-height:0;overflow:hidden;transition:max-height .24s;padding:0 18px}
+.acc-body.open{max-height:200px;padding-bottom:16px}
+.acc-body p{font-size:13px;color:var(--sub)}
+
+/* 行动号召 */
+.cta{padding:100px 0;background:radial-gradient(circle at 50% 0,#eaf3ff 0,#f8fbff 55%,#fff 100%);text-align:center}
+.cta h2{font-size:30px;line-height:1.4;max-width:760px;margin:0 auto 10px}
+.cta p{font-size:14px;color:var(--sub);margin-bottom:22px}
+.cta small{display:block;font-size:11.5px;color:#7a89a4;margin-top:14px}
+
+/* 底部 */
+.footer{background:linear-gradient(180deg,#eef5ff,#e6f0ff);border-top:1px solid #dce8fb;padding:48px 0 24px}
+.footer-grid{display:grid;grid-template-columns:28% 24% 24% 24%;gap:24px}
+.f-brand .brand{font-size:16px}
+.f-brand p{font-size:12.5px;color:var(--sub);margin-top:10px;max-width:280px}
+.footer h4{font-size:13px;margin-bottom:10px}
+.footer a{display:block;font-size:12.5px;color:var(--sub);margin-bottom:7px;cursor:pointer}
+.footer a:hover{color:var(--pri)}
+.copyright{display:flex;justify-content:space-between;align-items:center;border-top:1px solid #d8e6fb;margin-top:32px;padding-top:16px;font-size:12px;color:var(--sub)}
+.copyright button{border:0;background:none;color:var(--pri);font-size:12px;font-weight:700;cursor:pointer}
+
+/* 弹窗 */
+.el-dialog{border-radius:14px}
+.fd-head{display:flex;gap:12px;align-items:center;margin-bottom:12px}
+.fd-head i{font-size:22px;color:var(--pri);background:#eaf2ff;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;flex:0 0 44px}
+.fd-head p{font-size:13px;color:var(--sub)}
+.fd-list li{font-size:13px;color:#33415c;margin:6px 0 6px 18px;list-style:disc}
+.cta-tip{font-size:12px;color:var(--sub);line-height:1.8;background:#f8fbff;border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+
+@media(max-width:1100px){
+  .hero{height:auto;min-height:550px}
+  .hero-inner{grid-template-columns:1fr;height:auto;padding:40px 0 30px}
+  .hero-visual{display:none}
+  .value-grid,.tech-grid{grid-template-columns:1fr}
+  .tech-left{position:static}
+  .pain-grid,.feature-grid,.scene-grid{grid-template-columns:1fr 1fr}
+  .demo-shell{grid-template-columns:1fr;min-height:auto}
+  .demo-control{border-right:0;border-bottom:1px solid var(--line)}
+  .footer-grid{grid-template-columns:1fr 1fr}
+}
+@media(max-width:900px){.menu{display:none}}
+@media(max-width:640px){
+  .pain-grid,.feature-grid,.scene-grid{grid-template-columns:1fr}
+  .hero h1{font-size:32px;min-height:0}
+  .role-row{grid-template-columns:1fr;gap:8px}
+  .footer-grid{grid-template-columns:1fr}
+  .demo-scenes{grid-template-columns:1fr 1fr 1fr}
+}
+</style>
+</head>
+<body>
+<div id="app" v-cloak>
+  <nav class="nav" :class="{solid:scrolled}">
+    <div class="wrap nav-inner">
+      <a class="brand" href="#hero" @click.prevent="go('#hero')">
+        <span class="logo">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 21V5l8-2 8 2v16"></path><path d="M9 21v-6h6v6"></path><path d="M8 7h.01M16 7h.01M8 11h.01M16 11h.01"></path>
+          </svg>
+        </span>
+        <span>高校学生公寓管理系统</span>
+      </a>
+      <ul class="menu">
+        <li v-for="m in navMenus" :key="m.id" class="menu-item" :class="{active:activeSection===m.id}">
+          <a href="#" @click.prevent="go(m.anchor)">{{m.label}} <i class="fa fa-angle-down"></i></a>
+          <div class="drop">
+            <a v-for="d in m.items" :key="d.label" href="#" @click.prevent="go(d.anchor)"><i :class="d.icon"></i><span>{{d.label}}</span></a>
+          </div>
+        </li>
+      </ul>
+      <button class="nav-btn" type="button" @click="openCta">预约沟通</button>
+    </div>
+  </nav>
+
+  <header class="hero" id="hero">
+    <canvas ref="particles" class="particles"></canvas>
+    <div class="wrap hero-inner">
+      <div class="hero-copy">
+        <span class="tag"><i class="fa fa-cube"></i> AI 中台 + DSH 工作台 + 公寓业务</span>
+        <h1><span>{{typed}}</span><span class="caret">|</span></h1>
+        <p class="hero-sub">楼栋 · 房间 · 床位三级一本账，房源调整全程留痕</p>
+        <p class="hero-value">从房源建档、调整审批到床位分配，一套台账贯穿始终。</p>
+        <div class="hero-actions">
+          <button class="btn-main" type="button" @click="go('#features')">查看功能能力 <i class="fa fa-arrow-right"></i></button>
+          <button class="btn-ghost" type="button" @click="goDemo(0)">体验运行演示 <i class="fa fa-play"></i></button>
+        </div>
+        <div class="chips"><span>三级房源档案</span><span>调整留痕</span><span>电脑手机双端</span></div>
+      </div>
+      <div class="hero-visual" :style="{transform:'translateY('+heroParallax+'px)'}">
+        <div class="screen">
+          <div class="screen-bar"><i></i><i></i><i></i><span>房源工作台</span></div>
+          <div class="screen-body">
+            <div class="screen-side"><b></b><b></b><b></b><b></b><b></b></div>
+            <div class="screen-main">
+              <div class="screen-metrics">
+                <div><i></i><b></b></div><div><i></i><b></b></div><div><i></i><b></b></div><div><i></i><b></b></div>
+              </div>
+              <div class="screen-grid"><span v-for="n in 32" :key="n" :class="{free:n%5===0}"></span></div>
+              <div class="screen-lines"><i></i><i></i><i></i></div>
+            </div>
+          </div>
+        </div>
+        <div class="float-card"><i class="fa fa-exchange"></i><div><b>调整留痕</b><span>前后对照 · 审批结论</span></div></div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="section" id="value">
+      <div class="wrap">
+        <div class="sec-head reveal">
+          <span class="kicker">价值提炼</span>
+          <h2>一套台账，回答三个问题</h2>
+          <p>在哪里、谁在住、还能不能用</p>
+        </div>
+        <div class="value-grid">
+          <div class="value-list">
+            <div v-for="(v,i) in values" :key="v.title" class="value-item reveal" :class="{active:hoverVal===i}" @mouseenter="hoverVal=i" @mouseleave="hoverVal=-1">
+              <span class="vnum">0{{i+1}}</span>
+              <div><b>{{v.title}}</b><p>{{v.desc}}</p></div>
+            </div>
+          </div>
+          <div class="struct-card reveal">
+            <div class="struct-head">三级台账结构 <span>示意</span></div>
+            <div v-for="(b,i) in structBars" :key="b.label" class="struct-bar" :class="{active:structActive(i)}">
+              <span>{{b.label}}</span><div class="bar"><i :style="{width:b.width}"></i></div><em>{{b.note}}</em>
+            </div>
+            <div class="legend" :class="{active:hoverVal===3}">
+              <span><i class="dot" style="background:#0ca678"></i>空闲</span>
+              <span><i class="dot" style="background:#8a97ab"></i>已分配</span>
+              <span><i class="dot" style="background:#f59f00"></i>预留</span>
+              <span><i class="dot" style="background:#e03131"></i>停用</span>
+              <span><i class="dot" style="background:#8b5cf6"></i>损坏</span>
+            </div>
+            <p class="struct-hint">{{valueHint}}</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section alt" id="pain">
+      <div class="wrap">
+        <div class="sec-head reveal">
+          <span class="kicker">业务痛点</span>
+          <h2>房源管理的三个断点</h2>
+          <p>不是缺一张表，是缺一套能对得上的台账</p>
+        </div>
+        <div class="pain-grid">
+          <div v-for="(p,i) in pains" :key="p.title" class="pain-card reveal">
+            <i :class="p.icon"></i>
+            <h3>{{p.title}}</h3>
+            <p>{{p.desc}}</p>
+            <em>代价：{{p.cost}}</em>
+            <a href="#" @click.prevent="go('#features')"><i class="fa fa-link"></i> 对应能力：{{p.cap}}</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="features">
+      <div class="wrap">
+        <div class="sec-head reveal">
+          <span class="kicker">功能能力</span>
+          <h2>本子系统覆盖的能力</h2>
+          <p>按模块看能力，按角色看入口</p>
+        </div>
+        <div class="tabs">
+          <button type="button" :class="{on:featureTab==='module'}" @click="featureTab='module'"><i class="fa fa-th-large"></i>按模块看</button>
+          <button type="button" :class="{on:featureTab==='role'}" @click="featureTab='role'"><i class="fa fa-users"></i>按角色看</button>
+        </div>
+        <div v-show="featureTab==='module'" class="feature-grid">
+          <div v-for="f in features" :key="f.title" class="feature-card reveal">
+            <i :class="f.icon"></i>
+            <h3>{{f.title}}</h3>
+            <p>{{f.desc}}</p>
+            <a href="#" @click.prevent="openFeature(f)">查看详情 <i class="fa fa-arrow-right"></i></a>
+          </div>
+        </div>
+        <div v-show="featureTab==='role'" class="role-list">
+          <div v-for="r in roles" :key="r.role" class="role-row reveal">
+            <div class="role-name"><i class="fa fa-user-circle"></i>{{r.role}}</div>
+            <p>{{r.scene}}</p>
+            <button class="link-btn" type="button" @click="goScene(r.sceneIndex)">进入场景 <i class="fa fa-arrow-right"></i></button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section alt" id="scenes">
+      <div class="wrap">
+        <div class="sec-head reveal">
+          <span class="kicker">业务场景</span>
+          <h2>四个高频场景</h2>
+          <p>从建档、改造到分配、核对，覆盖本子系统的完整链路</p>
+        </div>
+        <div class="scene-grid">
+          <div v-for="(s,i) in scenes" :key="s.title" class="scene-card reveal" :class="{pulse:pulseScene===i}" role="button" tabindex="0" @click="goDemo(s.demo)" @keydown.enter="goDemo(s.demo)">
+            <span class="scene-no">0{{i+1}}</span>
+            <h3>{{s.title}}</h3>
+            <p>{{s.desc}}</p>
+            <span class="scene-meta">角色：{{s.role}}</span>
+            <span class="scene-link">看演示 <i class="fa fa-arrow-right"></i></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section demo-section" id="demo">
+      <div class="wrap">
+        <div class="sec-head reveal">
+          <span class="kicker">运行演示</span>
+          <h2>三条主流程，一屏跑完</h2>
+          <p>建档、调整审批、床位分配，界面动画自动播放并循环</p>
+        </div>
+        <div class="demo-shell reveal">
+          <aside class="demo-control">
+            <div class="demo-scenes">
+              <button v-for="(d,i) in demos" :key="d.short" type="button" :class="{on:demoScene===i}" @click="setDemoScene(i,true)">{{d.short}}</button>
+            </div>
+            <div class="demo-menu">
+              <div class="menu-title"><i class="fa fa-folder-open"></i>房源管理</div>
+              <a v-for="(m,i) in demoMenu" :key="m.label" href="#" :class="{on:demoMenuActive===i}" @click.prevent="setDemoScene(m.scene,true)"><i :class="m.icon"></i>{{m.label}}</a>
+            </div>
+            <div class="demo-actions">
+              <template v-if="demoScene===0">
+                <button class="mini-main" type="button" @click="newBuilding">新增楼栋</button>
+                <button class="mini-ghost" type="button" @click="importRooms">导入房间</button>
+                <button class="mini-ghost" type="button" @click="s1.bedTab='bed'">床位清单</button>
+              </template>
+              <template v-else-if="demoScene===1">
+                <button class="mini-main" type="button" @click="approveAdjustment(false)">审批通过</button>
+                <button class="mini-ghost" type="button" @click="rejectAdjustment(false)">退回</button>
+              </template>
+              <template v-else>
+                <button class="mini-main" type="button" @click="assignSelected">确认分配</button>
+                <button class="mini-ghost" type="button" @click="s3.selectedStudent=null">清空选择</button>
+              </template>
+            </div>
+            <div class="demo-log">
+              <div class="log-title">操作日志</div>
+              <div v-for="(l,i) in logs" :key="i" class="log-line"><span>{{l.time}}</span>{{l.text}}</div>
+            </div>
+          </aside>
+          <div class="demo-canvas">
+            <div class="browser">
+              <div class="browser-bar"><i></i><i></i><i></i><span>公寓房源管理 / {{demos[demoScene].crumb}}</span><em>演示数据</em></div>
+              <div class="browser-body">
+                <div class="demo-metrics">
+                  <div v-for="(m,i) in demoMetrics" :key="m.label" class="demo-metric" :class="'m'+i">
+                    <span>{{m.label}}</span><b>{{m.value}}</b><i :class="m.icon"></i>
+                  </div>
+                </div>
+                <div class="demo-content">
+                  <!-- 场景 1 房源建档 -->
+                  <div v-if="demoScene===0" class="s0" style="height:100%;display:flex;flex-direction:column;min-height:0">
+                    <div class="s0-top">
+                      <div class="building-card">
+                        <div class="bc-head">
+                          <i class="fa fa-building"></i>
+                          <div><b>{{s1.building?buildingForm.name:'东校区 1 号楼'}}</b><span>{{s1.building?'6 层 · 24 间 · 48 床':'待新增'}}</span></div>
+                          <span class="pill" :class="s1.building?'ok':'wait'" style="margin-left:auto">{{s1.building?'启用':'待建档'}}</span>
+                        </div>
+                        <div class="bc-stats"><div><b>{{s1.rooms}}</b><span>房间</span></div><div><b>{{s1.beds}}</b><span>床位</span></div><div><b>{{s1.free}}</b><span>空闲</span></div></div>
+                      </div>
+                      <div class="s0-tabs"><button type="button" :class="{on:s1.bedTab==='room'}" @click="s1.bedTab='room'">房间清单</button><button type="button" :class="{on:s1.bedTab==='bed'}" @click="s1.bedTab='bed'">床位清单</button></div>
+                    </div>
+                    <div v-if="s1.bedTab==='room'" class="room-table">
+                      <div class="th"><span>房间号</span><span>房型</span><span>床位</span><span>已住</span><span>状态</span></div>
+                      <div v-for="r in s1Rooms" :key="r.no" class="tr"><span>{{r.no}}</span><span>{{r.type}}</span><span>{{r.beds}}</span><span>{{r.used}}</span><span class="pill ok">{{r.status}}</span></div>
+                      <div v-if="!s1.rooms" class="empty">暂无房间，点击左侧“导入房间”</div>
+                      <div v-else class="empty">共 24 间房，当前显示前 8 间</div>
+                    </div>
+                    <div v-else class="bed-grid">
+                      <div v-for="b in s1Beds" :key="b" class="bed-cell">{{b}}</div>
+                    </div>
+                    <div v-if="s1.importing" class="import-line"><i class="fa fa-spinner fa-spin"></i> 正在导入房间与床位 {{s1.importProgress}}%</div>
+                  </div>
+                  <!-- 场景 2 调整审批 -->
+                  <div v-else-if="demoScene===1" class="scene1">
+                    <div class="adj-list">
+                      <div class="adj-filter">
+                        <button v-for="f in ['待审批','已通过','已退回','全部']" :key="f" type="button" :class="{on:s2.filter===f}" @click="s2.filter=f">{{f}}</button>
+                      </div>
+                      <div v-for="a in filteredAdjustments" :key="a.no" class="adj-item" :class="{on:s2.selectedNo===a.no}" @click="s2.selectedNo=a.no">
+                        <div><b>{{a.no}}</b><span>{{a.type}} · {{a.room}}</span></div>
+                        <em class="pill" :class="statusClass(a.status)">{{a.status}}</em>
+                      </div>
+                      <div v-if="!filteredAdjustments.length" class="empty">当前筛选下暂无调整单</div>
+                    </div>
+                    <div class="adj-detail" v-if="selectedAdjustment">
+                      <div class="ad-head"><b>{{selectedAdjustment.no}}</b><span class="pill" :class="statusClass(selectedAdjustment.status)">{{selectedAdjustment.status}}</span></div>
+                      <div class="ad-grid">
+                        <div><span>调整类型</span><b>{{selectedAdjustment.type}}</b></div>
+                        <div><span>涉及房间</span><b>{{selectedAdjustment.room}}</b></div>
+                        <div><span>经办人</span><b>{{selectedAdjustment.handler}}</b></div>
+                        <div><span>调整日期</span><b>2026-10-18</b></div>
+                      </div>
+                      <div class="ad-compare">
+                        <div><span>调整前</span><b>{{selectedAdjustment.before}}</b></div>
+                        <i class="fa fa-arrow-right"></i>
+                        <div><span>调整后</span><b>{{selectedAdjustment.after}}</b></div>
+                      </div>
+                      <div style="font-size:10.5px;color:var(--sub)">调整原因：{{selectedAdjustment.reason}}</div>
+                      <div class="ad-actions">
+                        <button class="mini-main" type="button" @click="approveAdjustment(false)">审批通过</button>
+                        <button class="mini-ghost" type="button" @click="rejectAdjustment(false)">退回</button>
+                      </div>
+                    </div>
+                  </div>
+                  <!-- 场景 3 床位分配 -->
+                  <div v-else class="scene2">
+                    <div class="student-panel">
+                      <div class="sp-head"><b>待分配学生</b><span>{{s3.students.length}} 人</span></div>
+                      <div class="student-list">
+                        <div v-for="s in s3.students" :key="s.no" class="student-card" :class="{on:s3.selectedStudent&&s3.selectedStudent.no===s.no}" draggable="true" @dragstart="dragStudent=s" @click="selectStudent(s)">
+                          <b>{{s.name}}</b><span>{{s.no}} · {{s.college}}</span><em>{{s.roomType}}</em>
+                        </div>
+                        <div v-if="!s3.students.length" class="empty">全部分配完成</div>
+                      </div>
+                    </div>
+                    <div class="bed-panel">
+                      <div class="bp-head"><b>床位分布</b><span>空闲 {{s3Free}} · 已分配 {{s3Used}}</span></div>
+                      <div class="building-grid">
+                        <div v-for="bd in s3Buildings" :key="bd.name" class="building-block">
+                          <div class="bb-head"><b>{{bd.name}}</b><span>{{bd.rooms}} 间 · {{bd.beds}} 床</span></div>
+                          <div class="bed-grid-mini">
+                            <div v-for="b in bd.bedsList" :key="b.id" class="bed-mini" :class="b.status" :title="b.room+'-'+b.no+' '+b.status" @click="clickBed(b)" @dragover.prevent @drop="dropBed(b)">
+                              <b>{{b.no}}</b><span v-if="b.student">{{b.student}}</span>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="demo-hint"><i class="fa fa-info-circle"></i> 动画每 4 秒切换场景；点击左侧场景按钮可立即切换。</div>
+            <div v-if="demoModal==='building'" class="demo-modal-mask" @click.self="demoModal=''">
+              <div class="demo-modal">
+                <h4>新增楼栋</h4>
+                <label>楼栋名称</label>
+                <input v-model="buildingForm.name" maxlength="20" placeholder="如 东校区 1 号楼">
+                <label>楼层数</label>
+                <input v-model.number="buildingForm.floors" type="number" min="1" max="30">
+                <div class="modal-actions">
+                  <button class="mini-ghost" type="button" @click="demoModal=''">取消</button>
+                  <button class="mini-main" type="button" @click="saveBuilding">保存</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="tech">
+      <div class="wrap tech-grid">
+        <div class="tech-left reveal">
+          <span class="kicker">技术特点</span>
+          <h2>三层一体，<br>快在配置</h2>
+          <p>AI 中台沉淀房源口径，DSH 工作台串起作业链，公寓房源管理承载业务页面。</p>
+        </div>
+        <div class="tech-right">
+          <div class="tech-intro reveal">
+            <p>本页讲的是「AI 中台 + DSH 工作台 + 公寓房源管理」的整体。AI 中台提供模型、知识与智能能力底座，把本校房型标准、床位口径、调整规则沉淀为可检索的知识与可复用模板；DSH 工作台提供需求、设计、开发、测试、上线的作业与运行工作台，本子系统的建模、页面生成、门户与工作台配置、逐页开发、发布与验收都在这里完成。</p>
+            <p>业务人员不是旁观者。在授权范围内，公寓管理员、楼栋宿管员、公寓管理科科长可以使用知识库、SKILL 技能库、提示词模板库、MCP 工具库与 SOP 工作流程库，把本岗位的知识、提示词、技能、工具与流程沉淀复用，形成本岗位的自动化与智能化工作方式。</p>
+          </div>
+          <div class="acc">
+            <div v-for="(t,i) in techs" :key="t.title" class="acc-item">
+              <button class="acc-head" type="button" @click="techOpen=techOpen===i?-1:i">
+                <span>0{{i+1}}</span><b>{{t.title}}</b><i class="fa" :class="techOpen===i?'fa-minus':'fa-plus'"></i>
+              </button>
+              <div class="acc-body" :class="{open:techOpen===i}"><p>{{t.desc}}</p></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="cta" id="cta">
+      <div class="wrap reveal">
+        <h2>把房源台账变成可分配、可核对、可分析的活数据</h2>
+        <p>从楼栋建档到床位分配，一条链路跑通。</p>
+        <button class="btn-main" type="button" @click="openCta">预约沟通 <i class="fa fa-arrow-right"></i></button>
+        <small>提交后由实施顾问与您联系，演示数据与实施口径以实际项目为准。</small>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer" id="footer">
+    <div class="wrap footer-grid">
+      <div class="f-brand">
+        <div class="brand"><span class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21V5l8-2 8 2v16"></path><path d="M9 21v-6h6v6"></path><path d="M8 7h.01M16 7h.01M8 11h.01M16 11h.01"></path></svg></span><span>高校学生公寓管理系统</span></div>
+        <p>让公寓住宿资源可分配、可核对、可分析。</p>
+      </div>
+      <div>
+        <h4>产品</h4>
+        <a href="#" @click.prevent="go('#features')">功能能力</a>
+        <a href="#" @click.prevent="go('#scenes')">业务场景</a>
+        <a href="#" @click.prevent="go('#demo')">运行演示</a>
+      </div>
+      <div>
+        <h4>能力</h4>
+        <a href="#" @click.prevent="go('#tech')">AI 中台</a>
+        <a href="#" @click.prevent="go('#tech')">DSH 工作台</a>
+        <a href="#" @click.prevent="go('#tech')">知识库与 SKILL</a>
+      </div>
+      <div>
+        <h4>联系我们</h4>
+        <a href="#" @click.prevent="openCta">实施咨询</a>
+        <a href="#" @click.prevent="openCta">培训</a>
+        <a href="#" @click.prevent="openCta">运维</a>
+      </div>
+    </div>
+    <div class="wrap copyright">
+      <span>© 2026 高校学生公寓管理系统</span>
+      <button type="button" @click="go('#hero')">回到顶部 <i class="fa fa-angle-up"></i></button>
+    </div>
+  </footer>
+
+  <el-dialog :title="feature.title" :visible.sync="featureVisible" width="520px">
+    <div class="fd-head"><i :class="feature.icon"></i><p>{{feature.desc}}</p></div>
+    <ul class="fd-list"><li v-for="p in feature.points" :key="p">{{p}}</li></ul>
+    <span slot="footer"><el-button type="primary" size="small" @click="featureVisible=false">知道了</el-button></span>
+  </el-dialog>
+
+  <el-dialog title="预约沟通" :visible.sync="ctaVisible" width="480px" @closed="resetCta">
+    <el-form :model="cta" :rules="ctaRules" ref="ctaForm" label-width="88px" size="small">
+      <el-form-item label="姓名" prop="name"><el-input v-model="cta.name" maxlength="20" placeholder="怎么称呼您"></el-input></el-form-item>
+      <el-form-item label="手机" prop="phone"><el-input v-model="cta.phone" maxlength="11" placeholder="11 位手机号"></el-input></el-form-item>
+      <el-form-item label="学校/校区" prop="school"><el-input v-model="cta.school" maxlength="40" placeholder="如 东校区"></el-input></el-form-item>
+      <el-form-item label="角色" prop="role">
+        <el-select v-model="cta.role" placeholder="请选择" style="width:100%">
+          <el-option label="公寓管理员" value="公寓管理员"></el-option>
+          <el-option label="楼栋宿管员" value="楼栋宿管员"></el-option>
+          <el-option label="公寓管理科科长" value="公寓管理科科长"></el-option>
+          <el-option label="其他" value="其他"></el-option>
+        </el-select>
+      </el-form-item>
+      <el-form-item label="备注"><el-input v-model="cta.note" type="textarea" :rows="3" maxlength="200" placeholder="想了解的场景或问题"></el-input></el-form-item>
+    </el-form>
+    <div class="cta-tip">本页为静态演示，提交不会写入业务库；实施顾问会按您留下的联系方式沟通。</div>
+    <span slot="footer">
+      <el-button size="small" @click="ctaVisible=false">取消</el-button>
+      <el-button type="primary" size="small" @click="submitCta">提交预约</el-button>
+    </span>
+  </el-dialog>
+</div>
+
+<script src="https://www.huidiandian.com/statics/main/plugins/vue/2.6.10/vue.min.js"></script>
+<script src="https://www.huidiandian.com/statics/main/plugins/element-ui/2.15.6/index.js"></script>
+<script src="https://js.users.51.la/21236331.js"></script>
+<script>
+(function(){
+  var FULL_TITLE = '让每一张床位都清楚：在哪里、谁在住、还能不能用';
+  function pad(n){ return n<10 ? '0'+n : ''+n; }
+  function now(){ var d=new Date(); return pad(d.getHours())+':'+pad(d.getMinutes())+':'+pad(d.getSeconds()); }
+  function makeBeds(){
+    var usedNames = ['陈晨','林悦','王浩','李婷','张伟','刘洋','赵敏','周杰','吴倩','徐磊','孙静','马超','朱琳','胡军','郭婷','何平','高翔','罗丹','郑凯','梁雪','谢峰','宋佳','唐磊','许晴','韩冰','冯坤','邓超','曹颖','彭博','曾琳'];
+    var buildings = ['1 号楼','2 号楼','3 号楼'];
+    var beds = [];
+    var n = 0;
+    buildings.forEach(function(b,bi){
+      for(var r=1;r<=4;r++){
+        for(var k=1;k<=4;k++){
+          var used = n < 30;
+          beds.push({id:'b'+n, building:b, room:(bi+1)+pad(r), no:k, status: used ? 'used' : 'free', student: used ? usedNames[n] : ''});
+          n++;
+        }
+      }
+    });
+    return beds;
+  }
+  function makeStudents(){
+    var names = ['张明','李婷','王浩','赵敏','陈晨','刘洋','杨帆','黄悦','周杰','吴倩','徐磊','孙静'];
+    var colleges = ['计算机学院','外国语学院','机械工程学院','经济管理学院'];
+    var types = ['四人间','六人间','四人间','六人间'];
+    return names.map(function(name,i){
+      return {name:name, no:'2026'+pad(i+1)+'01', college:colleges[i%4], roomType:types[i%4]};
+    });
+  }
+  function makeAdjustments(){
+    return [
+      {no:'FYTZ-2026-001', type:'房间改造', room:'1 号楼 101', before:'四人间 4 床', after:'六人间 6 床', reason:'研究生公寓改造', handler:'王管理员', status:'待审批'},
+      {no:'FYTZ-2026-002', type:'房间停用', room:'2 号楼 205', before:'六人间 6 床', after:'停用', reason:'整层维修', handler:'李管理员', status:'待审批'},
+      {no:'FYTZ-2026-003', type:'床位增减', room:'3 号楼 302', before:'4 床', after:'6 床', reason:'加床申请', handler:'王管理员', status:'待审批'},
+      {no:'FYTZ-2026-004', type:'房型变更', room:'1 号楼 203', before:'六人间', after:'四人间', reason:'房型调整', handler:'李管理员', status:'已通过'},
+      {no:'FYTZ-2026-005', type:'楼层功能调整', room:'2 号楼 3 层', before:'男生宿舍', after:'研究生宿舍', reason:'楼层功能调整', handler:'王管理员', status:'已通过'},
+      {no:'FYTZ-2026-006', type:'房间恢复', room:'3 号楼 105', before:'停用', after:'可住', reason:'维修完成', handler:'李管理员', status:'已通过'},
+      {no:'FYTZ-2026-007', type:'房间改造', room:'1 号楼 305', before:'四人间', after:'套间', reason:'套间改造', handler:'王管理员', status:'已通过'},
+      {no:'FYTZ-2026-008', type:'房间停用', room:'2 号楼 401', before:'六人间', after:'停用', reason:'待大修', handler:'李管理员', status:'已退回'}
+    ];
+  }
+  new Vue({
+    el:'#app',
+    data:{
+      scrolled:false,
+      activeSection:'hero',
+      heroParallax:0,
+      typed:'',
+      hoverVal:-1,
+      featureTab:'module',
+      pulseScene:-1,
+      techOpen:0,
+      featureVisible:false,
+      feature:{title:'',desc:'',icon:'',points:[]},
+      ctaVisible:false,
+      cta:{name:'',phone:'',school:'',role:'',note:''},
+      ctaRules:{
+        name:[{required:true,message:'请输入姓名',trigger:'blur'}],
+        phone:[{required:true,message:'请输入手机号',trigger:'blur'},{pattern:/^1[3-9]\d{9}$/,message:'请输入 11 位手机号',trigger:'blur'}],
+        school:[{required:true,message:'请输入学校或校区',trigger:'blur'}],
+        role:[{required:true,message:'请选择角色',trigger:'change'}]
+      },
+      navMenus:[
+        {id:'features',label:'产品能力',anchor:'#features',items:[
+          {label:'楼栋档案',anchor:'#features',icon:'fa-building'},
+          {label:'房间与房型',anchor:'#features',icon:'fa-th-large'},
+          {label:'床位资源',anchor:'#features',icon:'fa-bed'},
+          {label:'房源调整',anchor:'#features',icon:'fa-exchange'},
+          {label:'工作台与看板',anchor:'#features',icon:'fa-dashboard'}
+        ]},
+        {id:'scenes',label:'业务场景',anchor:'#scenes',items:[
+          {label:'学年初建档',anchor:'#scenes',icon:'fa-plus-square'},
+          {label:'整层改造',anchor:'#scenes',icon:'fa-wrench'},
+          {label:'床位分配',anchor:'#scenes',icon:'fa-arrows-alt'},
+          {label:'台账核对',anchor:'#scenes',icon:'fa-check-square'}
+        ]},
+        {id:'demo',label:'运行演示',anchor:'#demo',items:[
+          {label:'建档演示',anchor:'#demo',icon:'fa-play-circle'},
+          {label:'审批演示',anchor:'#demo',icon:'fa-check-circle'},
+          {label:'分床演示',anchor:'#demo',icon:'fa-bed'}
+        ]},
+        {id:'tech',label:'技术特点',anchor:'#tech',items:[
+          {label:'三层一体',anchor:'#tech',icon:'fa-cubes'},
+          {label:'零代码',anchor:'#tech',icon:'fa-code'},
+          {label:'关联页签',anchor:'#tech',icon:'fa-sitemap'},
+          {label:'数据范围',anchor:'#tech',icon:'fa-shield'},
+          {label:'五库',anchor:'#tech',icon:'fa-book'}
+        ]}
+      ],
+      values:[
+        {title:'三级一本账',desc:'楼栋、房间、床位逐级挂接，床位是分配的最小单元。'},
+        {title:'调整只增不改',desc:'改造、停用、恢复、增减床位都留调整单，历史不被覆盖。'},
+        {title:'一屏看、一屏办',desc:'工作台聚合容量、床位与调整单，拖拽分配台把分配变成摆床位。'},
+        {title:'业务人员也能上手',desc:'五库沉淀口径、技能、模板、工具与流程，不必每个需求都找开发。'}
+      ],
+      structBars:[
+        {label:'楼栋',width:'100%',note:'归属'},
+        {label:'房间',width:'76%',note:'房型'},
+        {label:'床位',width:'52%',note:'一人一床'}
+      ],
+      pains:[
+        {icon:'fa-link',title:'台账两张皮',desc:'楼栋、房间、床位各一本表，房间已住人数与床位实际占用经常对不上。',cost:'招生计划确定后，答不出还能住多少人。',cap:'三级房源档案'},
+        {icon:'fa-balance-scale',title:'口径不一',desc:'房型、床位数、空余床位各说各话，选房页与台账不是一套口径。',cost:'学生看到的可住房间，和后台对不上。',cap:'调整留痕'},
+        {icon:'fa-history',title:'改造无痕',desc:'房间改造、楼层功能调整、停用恢复没有统一记录。',cost:'资产核查与审计只能靠回忆。',cap:'台账核对'}
+      ],
+      features:[
+        {title:'楼栋档案',icon:'fa-building',desc:'校区、类型、容量、管理员与状态一处维护，启用、维修、停用就地办理。',points:['按楼栋类型分类查看，启用的楼栋可向申请学生公布名称、类型、楼层与可住床位数。','楼栋下直接维护房间清单，状态办理二次确认后就地刷新。','楼栋状态区分启用、维修、停用，停用楼栋不参与分配。']},
+        {title:'房间与房型',icon:'fa-th-large',desc:'房号、房型、床位数、房费与设施集中管理，按房型与状态筛选。',points:['房间状态区分可住、满员、维修、预留、停用，停用房间不作为可选房源。','可住房间可向申请学生公布房型、床位数、空余床位与设施。','房间下维护床位清单，床位是分配的最小单元。']},
+        {title:'床位资源',icon:'fa-bed',desc:'位置、床型、状态与住宿学生逐床登记，按楼栋、房间、状态检索空床。',points:['床位状态区分空闲、已分配、预留、损坏、停用。','按楼栋、房间与床位状态快速检索空床，一人一床。','床位分配结果同时写入床位状态与住宿分配记录。']},
+        {title:'房源调整',icon:'fa-exchange',desc:'改造、停用恢复、床位增减、房型变更留前后对照与审批结论。',points:['调整单记录调整前后、原因、经办人与审批结论，调整内容只增不改。','在办理工作台按待审批、已通过、已退回分流办理。','审批通过或退回前二次确认，结果就地刷新。']},
+        {title:'工作台与看板',icon:'fa-dashboard',desc:'房源工作台、床位分布看板、拖拽分配台、通用工作门户一屏协同。',points:['房源工作台聚合楼栋容量、房间床位与调整单，就地办理启用与维修。','床位分布看板给出房间数、床位数、已住床位、床位使用率与三张分布图。','拖拽分配台把已批准未分配学生拖到空床，确认后写床位状态与分配记录。']}
+      ],
+      roles:[
+        {role:'公寓管理员',scene:'建档、维护、办理启用/维修/停用、发起调整、拖拽分床；入口为房源工作台 / 通用工作门户 / 床位拖拽分配台。',sceneIndex:0},
+        {role:'楼栋宿管员',scene:'本楼栋房间床位核对、上报停用与恢复；入口为房源工作台 / 床位分布看板（手机版）。',sceneIndex:2},
+        {role:'公寓管理科科长',scene:'调整单审批、全校台账查看；入口为房源调整办理工作台 / 床位分布看板。',sceneIndex:1}
+      ],
+      scenes:[
+        {title:'学年初房源建档',desc:'新增楼栋、导入房间、页签维护床位，形成可分配资源池。',role:'公寓管理员',demo:0},
+        {title:'整层改造与停用恢复',desc:'提交调整单记录前后房型与床位数，科长审批，台账核对。',role:'管理员 / 科长',demo:1},
+        {title:'床位分配',desc:'已批准未分配学生拖到空床，二次确认后写床位状态与分配记录。',role:'管理员 / 宿管员',demo:2},
+        {title:'台账核对与空床盘点',desc:'工作台看容量、看板看结构、手机现场核对，账实不符就地纠正。',role:'管理员 / 宿管员 / 科长',demo:2}
+      ],
+      demos:[
+        {short:'房源建档',crumb:'公寓楼栋'},
+        {short:'调整审批',crumb:'房源调整'},
+        {short:'床位分配',crumb:'床位信息'}
+      ],
+      demoMenu:[
+        {label:'公寓楼栋',icon:'fa-building',scene:0},
+        {label:'公寓房间',icon:'fa-th-large',scene:0},
+        {label:'床位信息',icon:'fa-bed',scene:2},
+        {label:'房源调整',icon:'fa-exchange',scene:1}
+      ],
+      demoScene:0,
+      demoModal:'',
+      buildingForm:{name:'东校区 1 号楼',floors:6},
+      s1:{building:0,rooms:0,beds:0,free:0,bedTab:'room',importing:false,importProgress:0},
+      s2:{filter:'待审批',selectedNo:'FYTZ-2026-001',list:makeAdjustments()},
+      s3:{students:makeStudents(),beds:makeBeds(),selectedStudent:null,dragStudent:null},
+      logs:[{time:now(),text:'场景 1 · 房源建档'}],
+      techs:[
+        {title:'三层一体，口径同源',desc:'AI 中台沉淀房源口径，DSH 工作台串起建模到验收，本子系统承载业务页面。'},
+        {title:'零代码建模，配置即页面',desc:'四个模块的字段、列表、表单、左树、页签集中配置，电脑版与手机版同时产出。'},
+        {title:'在线页面，发布即生效',desc:'工作台、看板、拖拽分配台按需开发，发布即访问；数据服务保存即生效。'},
+        {title:'逐级关联，页签取数',desc:'楼栋下挂房间、房间下挂床位，详情页以页签展开，主记录与子记录不脱节。'},
+        {title:'数据范围写进查询',desc:'本校区、本楼栋、全校、本人四类范围按角色配置，页面不改代码。'},
+        {title:'业务人员五库',desc:'知识库、SKILL 技能库、提示词模板库、MCP 工具库、SOP 工作流程库，授权范围内选用、复用、组合。'}
+      ],
+      timers:[],
+      loopTimer:null,
+      importTimer:null,
+      typeTimer:null
+    },
+    computed:{
+      valueHint:function(){
+        var h = ['楼栋 → 房间 → 床位逐级挂接','每次调整留前后对照','工作台 + 看板 + 拖拽分配台','知识库 / SKILL / 提示词 / MCP / SOP'];
+        return this.hoverVal>=0 ? h[this.hoverVal] : h[0];
+      },
+      demoMenuActive:function(){
+        if(this.demoScene===1) return 3;
+        if(this.demoScene===2) return 2;
+        return 0;
+      },
+      demoMetrics:function(){
+        if(this.demoScene===0){
+          return [
+            {label:'楼栋',value:this.s1.building,icon:'fa-building'},
+            {label:'房间',value:this.s1.rooms,icon:'fa-th-large'},
+            {label:'床位',value:this.s1.beds,icon:'fa-bed'},
+            {label:'空闲',value:this.s1.free,icon:'fa-check-circle'}
+          ];
+        }
+        if(this.demoScene===1){
+          var l=this.s2.list;
+          return [
+            {label:'调整单',value:l.length,icon:'fa-file-text-o'},
+            {label:'待审批',value:this.countStatus('待审批'),icon:'fa-clock-o'},
+            {label:'已通过',value:this.countStatus('已通过'),icon:'fa-check'},
+            {label:'已退回',value:this.countStatus('已退回'),icon:'fa-undo'}
+          ];
+        }
+        return [
+          {label:'空闲床位',value:this.s3Free,icon:'fa-bed'},
+          {label:'已分配',value:this.s3Used,icon:'fa-user'},
+          {label:'待分配学生',value:this.s3.students.length,icon:'fa-users'},
+          {label:'已分配记录',value:this.s3Used,icon:'fa-list'}
+        ];
+      },
+      s1Rooms:function(){
+        if(!this.s1.rooms) return [];
+        var arr=[];
+        for(var f=1;f<=2;f++){
+          for(var r=1;r<=4;r++){
+            arr.push({no:f+'0'+r,type:r%2===0?'六人间':'四人间',beds:r%2===0?6:4,used:0,status:'可住'});
+          }
+        }
+        return arr;
+      },
+      s1Beds:function(){
+        if(!this.s1.beds) return [];
+        var arr=[];
+        for(var i=1;i<=48;i++){ arr.push((i<10?'0'+i:i)); }
+        return arr;
+      },
+      filteredAdjustments:function(){
+        var f=this.s2.filter;
+        if(f==='全部') return this.s2.list;
+        return this.s2.list.filter(function(a){return a.status===f;});
+      },
+      selectedAdjustment:function(){
+        var no=this.s2.selectedNo;
+        for(var i=0;i<this.s2.list.length;i++){ if(this.s2.list[i].no===no) return this.s2.list[i]; }
+        return null;
+      },
+      s3Used:function(){ return this.s3.beds.filter(function(b){return b.status==='used';}).length; },
+      s3Free:function(){ return this.s3.beds.filter(function(b){return b.status==='free';}).length; },
+      s3Buildings:function(){
+        var map={}, arr=[];
+        this.s3.beds.forEach(function(b){
+          if(!map[b.building]){ map[b.building]={name:b.building,rooms:4,beds:16,bedsList:[]}; arr.push(map[b.building]); }
+          map[b.building].bedsList.push(b);
+        });
+        return arr;
+      }
+    },
+    methods:{
+      go:function(sel){
+        var el=document.querySelector(sel);
+        if(el) el.scrollIntoView({behavior:'smooth',block:'start'});
+      },
+      goDemo:function(i){
+        this.setDemoScene(i,true);
+        this.go('#demo');
+      },
+      goScene:function(i){
+        this.pulseScene=i;
+        var self=this;
+        setTimeout(function(){self.pulseScene=-1;},1200);
+        this.go('#scenes');
+      },
+      openFeature:function(f){ this.feature=f; this.featureVisible=true; },
+      openCta:function(){ this.ctaVisible=true; },
+      submitCta:function(){
+        var self=this;
+        this.$refs.ctaForm.validate(function(ok){
+          if(!ok) return;
+          self.$message({message:'已收到，我们会尽快联系您',type:'success'});
+          self.ctaVisible=false;
+        });
+      },
+      resetCta:function(){
+        this.cta={name:'',phone:'',school:'',role:'',note:''};
+        if(this.$refs.ctaForm) this.$refs.ctaForm.clearValidate();
+      },
+      statusClass:function(s){ return s==='待审批'?'wait':(s==='已通过'?'ok':'bad'); },
+      structActive:function(i){
+        if(this.hoverVal<0) return false;
+        if(this.hoverVal===2) return true;
+        return this.hoverVal===i;
+      },
+      countStatus:function(s){ return this.s2.list.filter(function(a){return a.status===s;}).length; },
+      addLog:function(text){
+        this.logs.unshift({time:now(),text:text});
+        if(this.logs.length>6) this.logs.pop();
+      },
+      clearTimers:function(){
+        this.timers.forEach(function(t){clearTimeout(t);});
+        this.timers=[];
+        if(this.loopTimer){clearTimeout(this.loopTimer);this.loopTimer=null;}
+        if(this.importTimer){clearInterval(this.importTimer);this.importTimer=null;}
+      },
+      setDemoScene:function(i,manual){
+        this.clearTimers();
+        this.demoScene=i;
+        this.demoModal='';
+        if(i===0) this.resetS1();
+        if(i===1) this.resetS2();
+        if(i===2) this.resetS3();
+        this.addLog('切换到「'+this.demos[i].short+'」');
+        this.scheduleScene(i);
+        var self=this;
+        this.loopTimer=setTimeout(function(){ self.setDemoScene((self.demoScene+1)%3,false); },4000);
+      },
+      scheduleScene:function(i){
+        var self=this;
+        if(i===0){
+          this.timers.push(setTimeout(function(){ if(!self.s1.building){ self.s1.building=1; self.addLog('楼栋「东校区 1 号楼」已保存'); } },600));
+          this.timers.push(setTimeout(function(){ self.importRooms(); },1200));
+        }else if(i===1){
+          this.timers.push(setTimeout(function(){ self.selectFirstPending(); },600));
+          this.timers.push(setTimeout(function(){ self.approveAdjustment(true); },1700));
+          this.timers.push(setTimeout(function(){ self.selectFirstPending(); },2700));
+        }else{
+          this.timers.push(setTimeout(function(){ if(self.s3.students.length){ self.s3.selectedStudent=self.s3.students[0]; self.addLog('选中待分配学生 '+self.s3.selectedStudent.name); } },600));
+          this.timers.push(setTimeout(function(){ self.autoAssign(); },1700));
+        }
+      },
+      resetS1:function(){
+        this.s1={building:0,rooms:0,beds:0,free:0,bedTab:'room',importing:false,importProgress:0};
+        this.buildingForm={name:'东校区 1 号楼',floors:6};
+      },
+      newBuilding:function(){ this.demoModal='building'; },
+      saveBuilding:function(){
+        if(!this.buildingForm.name || !this.buildingForm.name.trim()){ this.$message({message:'请填写楼栋名称',type:'warning'}); return; }
+        this.s1.building=1; this.demoModal='';
+        this.addLog('楼栋「'+this.buildingForm.name+'」已保存');
+      },
+      importRooms:function(){
+        var self=this;
+        if(!this.s1.building){ this.$message({message:'请先新增楼栋',type:'warning'}); this.addLog('导入房间前需先新增楼栋'); return; }
+        if(this.importTimer){clearInterval(this.importTimer);this.importTimer=null;}
+        this.s1.importing=true; this.s1.importProgress=0;
+        this.addLog('开始导入房间与床位');
+        this.importTimer=setInterval(function(){
+          self.s1.importProgress=Math.min(100,self.s1.importProgress+10);
+          if(self.s1.importProgress>=100){
+            clearInterval(self.importTimer); self.importTimer=null;
+            self.s1.importing=false; self.s1.rooms=24; self.s1.beds=48; self.s1.free=48;
+            self.addLog('导入完成：24 间房 / 48 个床位');
+          }
+        },90);
+      },
+      resetS2:function(){ this.s2={filter:'待审批',selectedNo:'FYTZ-2026-001',list:makeAdjustments()}; },
+      selectFirstPending:function(){
+        for(var i=0;i<this.s2.list.length;i++){ if(this.s2.list[i].status==='待审批'){ this.s2.selectedNo=this.s2.list[i].no; return; } }
+        this.s2.selectedNo=null;
+      },
+      approveAdjustment:function(auto){
+        var self=this, a=this.selectedAdjustment;
+        if(!a || a.status!=='待审批'){ if(!auto) this.$message({message:'请选择一条待审批调整单',type:'warning'}); return; }
+        var doIt=function(){ a.status='已通过'; self.addLog('审批通过 '+a.no); self.selectFirstPending(); };
+        if(auto){ doIt(); return; }
+        this.$confirm('确认审批通过「'+a.no+'」？','审批确认',{type:'warning',confirmButtonText:'通过',cancelButtonText:'取消'}).then(doIt).catch(function(){});
+      },
+      rejectAdjustment:function(auto){
+        var self=this, a=this.selectedAdjustment;
+        if(!a || a.status!=='待审批'){ if(!auto) this.$message({message:'请选择一条待审批调整单',type:'warning'}); return; }
+        var doIt=function(){ a.status='已退回'; self.addLog('退回 '+a.no); self.selectFirstPending(); };
+        if(auto){ doIt(); return; }
+        this.$confirm('确认退回「'+a.no+'」？','退回确认',{type:'warning',confirmButtonText:'退回',cancelButtonText:'取消'}).then(doIt).catch(function(){});
+      },
+      resetS3:function(){ this.s3={students:makeStudents(),beds:makeBeds(),selectedStudent:null,dragStudent:null}; },
+      selectStudent:function(s){ this.s3.selectedStudent=(this.s3.selectedStudent && this.s3.selectedStudent.no===s.no)?null:s; },
+      clickBed:function(b){
+        if(b.status!=='free') return;
+        if(!this.s3.selectedStudent){ this.$message({message:'请先选择一名待分配学生',type:'info'}); return; }
+        this.assignBed(b,this.s3.selectedStudent,false);
+      },
+      dropBed:function(b){
+        var s=this.s3.dragStudent || this.s3.selectedStudent;
+        this.s3.dragStudent=null;
+        if(!s){ this.$message({message:'请先选择一名待分配学生',type:'info'}); return; }
+        this.assignBed(b,s,false);
+      },
+      assignBed:function(b,s,auto){
+        var self=this;
+        if(!b || b.status!=='free'){ if(!auto) this.$message({message:'该床位不可分配',type:'warning'}); return; }
+        if(!s){ if(!auto) this.$message({message:'请先选择一名待分配学生',type:'info'}); return; }
+        var doIt=function(){
+          b.status='used'; b.student=s.name;
+          self.s3.students=self.s3.students.filter(function(x){return x.no!==s.no;});
+          self.s3.selectedStudent=null;
+          self.addLog(s.name+' 分配到 '+b.building+' '+b.room+'-'+b.no);
+          if(!auto) self.$message({message:'分配成功',type:'success'});
+        };
+        if(auto){ doIt(); return; }
+        this.$confirm('确认把「'+s.name+'」分配到 '+b.building+' '+b.room+'-'+b.no+'？','分配确认',{type:'warning',confirmButtonText:'确认分配',cancelButtonText:'取消'}).then(doIt).catch(function(){});
+      },
+      autoAssign:function(){
+        if(!this.s3.students.length) return;
+        var free=null;
+        for(var i=0;i<this.s3.beds.length;i++){ if(this.s3.beds[i].status==='free'){ free=this.s3.beds[i]; break; } }
+        if(free) this.assignBed(free,this.s3.students[0],true);
+      },
+      assignSelected:function(){
+        var s=this.s3.selectedStudent;
+        if(!s){ this.$message({message:'请先选择一名待分配学生',type:'info'}); return; }
+        var free=null;
+        for(var i=0;i<this.s3.beds.length;i++){ if(this.s3.beds[i].status==='free'){ free=this.s3.beds[i]; break; } }
+        if(!free){ this.$message({message:'暂无空闲床位',type:'warning'}); return; }
+        this.assignBed(free,s,false);
+      },
+      onScroll:function(){
+        this.scrolled=window.scrollY>120;
+        this.heroParallax=Math.min(window.scrollY*0.08,40);
+        var ids=['hero','value','pain','features','scenes','demo','tech','cta'];
+        var cur='hero';
+        for(var i=0;i<ids.length;i++){
+          var el=document.getElementById(ids[i]);
+          if(el && el.getBoundingClientRect().top<=120) cur=ids[i];
+        }
+        this.activeSection=cur;
+      },
+      typeTitle:function(){
+        if(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches){ this.typed=FULL_TITLE; return; }
+        var self=this, i=0;
+        this.typeTimer=setInterval(function(){
+          i++; self.typed=FULL_TITLE.slice(0,i);
+          if(i>=FULL_TITLE.length){clearInterval(self.typeTimer);self.typeTimer=null;}
+        },75);
+      },
+      observeReveals:function(){
+        var els=document.querySelectorAll('.reveal');
+        if(!('IntersectionObserver' in window)){ els.forEach(function(e){e.classList.add('in');}); return; }
+        var io=new IntersectionObserver(function(entries){
+          entries.forEach(function(en){ if(en.isIntersecting){en.target.classList.add('in');io.unobserve(en.target);} });
+        },{threshold:.12});
+        els.forEach(function(e){io.observe(e);});
+      },
+      initParticles:function(){
+        var canvas=this.$refs.particles;
+        if(!canvas || !canvas.getContext) return;
+        var ctx=canvas.getContext('2d');
+        var dpr=Math.min(window.devicePixelRatio||1,2);
+        var w=0,h=0,dots=[];
+        function resize(){
+          var r=canvas.getBoundingClientRect();
+          w=r.width; h=r.height;
+          canvas.width=w*dpr; canvas.height=h*dpr;
+          ctx.setTransform(dpr,0,0,dpr,0,0);
+          dots=[];
+          for(var i=0;i<36;i++){ dots.push({x:Math.random()*w,y:Math.random()*h,vx:(Math.random()-.5)*.22,vy:(Math.random()-.5)*.22,r:1+Math.random()*1.5}); }
+        }
+        resize();
+        window.addEventListener('resize',resize);
+        function draw(){
+          ctx.clearRect(0,0,w,h);
+          for(var i=0;i<dots.length;i++){
+            var d=dots[i];
+            d.x+=d.vx; d.y+=d.vy;
+            if(d.x<0||d.x>w)d.vx*=-1;
+            if(d.y<0||d.y>h)d.vy*=-1;
+            ctx.beginPath(); ctx.arc(d.x,d.y,d.r,0,Math.PI*2);
+            ctx.fillStyle='rgba(31,111,235,.32)'; ctx.fill();
+            for(var j=i+1;j<dots.length;j++){
+              var o=dots[j], dx=d.x-o.x, dy=d.y-o.y, dist=Math.sqrt(dx*dx+dy*dy);
+              if(dist<110){
+                ctx.strokeStyle='rgba(31,111,235,'+(0.07*(1-dist/110))+')';
+                ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(d.x,d.y); ctx.lineTo(o.x,o.y); ctx.stroke();
+              }
+            }
+          }
+          requestAnimationFrame(draw);
+        }
+        draw();
+      }
+    },
+    mounted:function(){
+      this.typeTitle();
+      this.observeReveals();
+      this.initParticles();
+      this.onScroll();
+      window.addEventListener('scroll',this.onScroll,{passive:true});
+      var self=this;
+      this.$nextTick(function(){ self.setDemoScene(0,true); });
+    },
+    beforeDestroy:function(){
+      this.clearTimers();
+      if(this.typeTimer) clearInterval(this.typeTimer);
+      window.removeEventListener('scroll',this.onScroll);
+    }
+  });
+})();
+</script>
+</body>
+</html>

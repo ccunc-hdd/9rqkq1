@@ -1,0 +1,68 @@
+{
+  "schemaVersion": "1.1",
+  "systemName": "高校学生公寓管理系统",
+  "systemKey": "9rqkq1",
+  "appId": "372629523365236736",
+  "projectName": "高校学生公寓管理系统",
+  "projectUrl": "https://gitee.com/ccunc-hdd/9rqkq1",
+  "repoUrl": "https://gitee.com/ccunc-hdd/9rqkq1.git",
+  "sourceProject": "https://gitee.com/ccunc-hdd/AIcode",
+  "sourceProjectUrl": "https://gitee.com/ccunc-hdd/AIcode",
+  "sourceBranch": "dev",
+  "defaultBranch": "master",
+  "branch": "master",
+  "projectFolder": "9rqkq1",
+  "version": "1.0.0",
+  "license": "MIT",
+  "licenseFile": "LICENSE",
+  "releaseTime": "2026-12-17 17:51:03",
+  "provider": "北京苏柏亚科技有限公司",
+  "industry": "公共管理",
+  "summary": "AI + 高校学生公寓管理系统：本系统面向本科与高职院校的公寓中心、宿管与后勤收费岗位，把学生从申请住宿到入住、报修、归寝、缴费与公示收进同一套公寓数据。",
+  "description": "高校学生公寓管理系统：面向本科与高职院校公寓中心的 AI 原生住宿运营系统，覆盖房源床位、入住退宿、报修、查寝、卫安、缴费与公示 7 个子系统、31 个模块，以楼栋—房间—床位台账贯通全链路。11 个智能体分口径问答、结构核对、质检拦截与生成与办理四类，既做查询比对，也经 MCP 工具、Skill 技能与连接器工具写库办理，关键动作人工确认。基于慧点点智能开发平台、AI工作台与 AI中台，零代码可配置。本仓库只含应用包，需与 ccunc-hdd/AIcode 的 dev 分支合并后运行。",
+  "credentials": {
+    "sanitized": true,
+    "report": "凭证清理报告.json",
+    "placeholders": {
+      "apiKey": "MOCK_API_KEY_PLACEHOLDER",
+      "dbPassword": "MOCK_DB_PASSWORD_PLACEHOLDER",
+      "shareToken": "MOCK_SHARE_TOKEN_PLACEHOLDER",
+      "userPassword": "MOCK_USER_PASSWORD_PLACEHOLDER",
+      "initPassword": "MOCK_INIT_PASSWORD_PLACEHOLDER",
+      "adminPassword": "内置 admin 初始口令 admin123 的 BCrypt 哈希（首次登录后必须修改）",
+      "mcpSecret": "MOCK_MCP_SECRET_PLACEHOLDER",
+      "smsAccount": "MOCK_SMS_ACCOUNT",
+      "smsPassword": "MOCK_SMS_PASSWORD",
+      "credential": "MOCK_CREDENTIAL_PLACEHOLDER"
+    },
+    "note": "MOCK_*（含短信平台账号/密码）均为模拟占位符，不是真实可用凭证；唯一例外是内置 admin 口令为初始口令 admin123 的 BCrypt 哈希（首次登录后必须修改）。部署时其余凭证必须替换为真实配置。"
+  },
+  "database": {
+    "file": "database/9rqkq1.sql",
+    "databaseName": "db_9rqkq1",
+    "charset": "utf8mb4"
+  },
+  "frontend": {
+    "modules": "frontend/modules/9rqkq1",
+    "landing": "frontend/landing/9rqkq1"
+  },
+  "urls": {
+    "company": "http://www.ccunc.com/",
+    "project": "https://gitee.com/ccunc-hdd/9rqkq1",
+    "landingPc": "http://sopia.cc/libs/9rqkq1/index.html",
+    "landingMobile": "http://sopia.cc/libs/9rqkq1/index_m.html",
+    "appMarket": "http://sopia.cc/app/kxltki/portal/dynamic/lc_yysc/visitor-yysc",
+    "suiteMarket": "http://sopia.cc/app/kxltki/portal/dynamic/lc_tjsc/visitor-tjsc",
+    "sourceProject": "https://gitee.com/ccunc-hdd/AIcode",
+    "repo": "https://gitee.com/ccunc-hdd/9rqkq1.git"
+  },
+  "deployment": {
+    "requires": [
+      "AIcode 开源平台 dev 分支源码",
+      "本应用项目 9rqkq1"
+    ],
+    "mergeCommand": "git checkout dev && git remote add app https://gitee.com/ccunc-hdd/9rqkq1.git && git fetch app && git read-tree --prefix=9rqkq1/ -u app/master",
+    "importCommand": "mysql -u root -p db_9rqkq1 < 9rqkq1/database/9rqkq1.sql",
+    "frontendCopy": "cp -r 9rqkq1/frontend/modules/9rqkq1 huidiandian-ui/public/modules/"
+  }
+}
